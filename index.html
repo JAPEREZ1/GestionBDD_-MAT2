@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>SQL en acción · Guía interactiva</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#inicio" aria-label="SQL en acción, inicio">
+      <span class="brand-mark">SQL</span>
+      <span>SQL en acción</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a href="#guia">Guía rápida</a>
+      <a href="#diagramas">Diagramas</a>
+      <a href="#reto">Reto</a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="inicio">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <div class="eyebrow">Gestión de bases de datos · Mini guía</div>
+        <h1 id="main-title">Consulta.<br>Ordena. Entiende.</h1>
+        <p>Una guía corta para filtrar datos, resumir resultados y convertir filas en información útil.</p>
+        <a class="btn" href="#guia">Empezar el repaso <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-orb" aria-hidden="true"></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="code-card back">GROUP BY ciudad<br>HAVING COUNT(*) &gt; 2</div>
+        <div class="code-card front">
+          <span class="kw">SELECT</span> ciudad,<br>
+          &nbsp; <span class="fn">COUNT</span>(*) <span class="kw">AS</span> pedidos<br>
+          <span class="kw">FROM</span> ventas<br>
+          <span class="kw">WHERE</span> estado = 'ok'
+        </div>
+      </div>
+    </section>
+
+    <section id="guia" aria-labelledby="guide-title">
+      <div class="section-head">
+        <div>
+          <div class="tag">01 · Conceptos esenciales</div>
+          <h2 id="guide-title">Filtra primero.<br>Resume después.</h2>
+        </div>
+        <p>Piensa en una tabla como una lista de registros. SQL selecciona las filas que interesan y luego puede agruparlas para obtener totales e indicadores.</p>
+      </div>
+
+      <div class="quick-grid">
+        <article class="quick-card">
+          <div class="num">1</div>
+          <h3>Filtrar filas</h3>
+          <p><b>WHERE</b> aplica condiciones antes de agrupar. <b>AND</b> exige que se cumplan ambas. <b>IN</b> compara con una lista; <b>LIKE</b> busca patrones; <b>IS NULL</b> detecta valores faltantes.</p>
+          <code class="mini-code">WHERE ciudad IN ('Quito','Loja')<br>AND cliente LIKE 'A%'<br>AND fecha_entrega IS NULL</code>
+        </article>
+
+        <article class="quick-card">
+          <div class="num">2</div>
+          <h3>Ordenar y limitar</h3>
+          <p><b>ORDER BY</b> organiza el resultado: <b>ASC</b> ascendente o <b>DESC</b> descendente. <b>LIMIT</b> devuelve solo cierta cantidad de filas.</p>
+          <code class="mini-code">ORDER BY total DESC<br>LIMIT 5</code>
+        </article>
+
+        <article class="quick-card">
+          <div class="num">3</div>
+          <h3>Resumir y agrupar</h3>
+          <p><b>COUNT, SUM, AVG, MIN, MAX</b> calculan agregados. <b>GROUP BY</b> crea grupos; <b>HAVING</b> filtra esos grupos usando sus totales.</p>
+          <code class="mini-code">GROUP BY ciudad<br>HAVING SUM(total) &gt; 100</code>
+        </article>
+      </div>
+
+      <div class="quick-card" style="margin-top:16px;display:flex;gap:16px;align-items:flex-start">
+        <div class="num" style="flex:none;background:#fff0cf">i</div>
+        <div>
+          <h3>¿Qué es un indicador?</h3>
+          <p>Es una medida que ayuda a evaluar una situación, por ejemplo ventas totales, promedio por pedido o cantidad de pedidos por ciudad. Se construye con datos y una regla de cálculo; el resultado se interpreta con contexto.</p>
+          <code class="mini-code">SUM(total) → ventas totales · AVG(total) → pedido promedio · COUNT(*) → número de pedidos</code>
+        </div>
+      </div>
+      <div class="quick-grid" style="margin-top:16px">
+        <article class="quick-card"><div class="num">A</div><h3>Explora cada cláusula</h3><p>Abre cada tema para ver cuándo se usa, cómo se escribe y un ejemplo explicado.</p></article>
+        <details class="quick-card"><summary><b>SELECT · elegir el resultado</b></summary><p>Indica qué columnas o cálculos quieres ver. Usa <code>*</code> para todas las columnas, aunque es mejor nombrar solo las necesarias.</p><code class="mini-code">SELECT cliente, total</code><p><b>Ejemplo:</b> muestra el nombre del cliente y el valor de cada pedido.</p></details>
+        <details class="quick-card"><summary><b>FROM · elegir la tabla</b></summary><p>Define de dónde vienen las filas. Normalmente se escribe justo después de SELECT.</p><code class="mini-code">FROM pedidos</code><p>La consulta leerá los registros guardados en la tabla <code>pedidos</code>.</p></details>
+        <details class="quick-card"><summary><b>WHERE · filtrar filas</b></summary><p>Evalúa cada fila antes de agrupar. Combina condiciones con <code>AND</code> (todas) o <code>OR</code> (alguna).</p><code class="mini-code">WHERE total &gt; 20 AND estado = 'Pagado'</code><p>Con <code>LIKE 'A%'</code> buscas textos que empiezan por A; <code>IS NULL</code> busca datos ausentes.</p></details>
+        <details class="quick-card"><summary><b>GROUP BY · formar grupos</b></summary><p>Reúne filas que comparten el mismo valor para calcular un resultado por grupo. Las columnas seleccionadas suelen ser el campo agrupado o un agregado.</p><code class="mini-code">SELECT ciudad, COUNT(*)<br>GROUP BY ciudad</code></details>
+        <details class="quick-card"><summary><b>HAVING · filtrar grupos</b></summary><p>Se aplica después de agrupar y permite filtrar usando agregados. Para filtrar filas individuales, usa WHERE.</p><code class="mini-code">HAVING COUNT(*) &gt;= 2</code><p>Conserva ciudades con al menos dos pedidos.</p></details>
+        <details class="quick-card"><summary><b>ORDER BY y LIMIT · ordenar y acotar</b></summary><p>Ordena el resultado con <code>ASC</code> o <code>DESC</code>. Después limita cuántas filas se muestran.</p><code class="mini-code">ORDER BY total DESC<br>LIMIT 5</code><p>Devuelve los cinco pedidos de mayor valor.</p></details>
+      </div>
+    </section>
+
+    <section id="diagramas" aria-labelledby="diagram-title">
+      <div class="section-head">
+        <div>
+          <div class="tag">02 · Así fluye la consulta</div>
+          <h2 id="diagram-title">Mira el recorrido</h2>
+        </div>
+        <p>Los diagramas muestran en qué momento actúa cada cláusula y cómo aparecen los indicadores.</p>
+      </div>
+
+      <div class="diagram-grid">
+        <article class="diagram">
+          <h3>De la tabla al resultado</h3>
+          <p>Filtrado de filas, agrupación y filtro de grupos.</p>
+          <div class="flow" aria-label="Flujo: FROM, WHERE, GROUP BY, HAVING, SELECT y ORDER BY">
+            <div class="flow-step">FROM<small>tabla origen</small></div>
+            <span class="arrow">›</span>
+            <div class="flow-step coral">WHERE<small>filas</small></div>
+            <span class="arrow">›</span>
+            <div class="flow-step mint">GROUP BY<small>grupos</small></div>
+            <span class="arrow">›</span>
+            <div class="flow-step coral">HAVING<small>grupos</small></div>
+          </div>
+          <div class="flow" style="margin-top:8px">
+            <div class="flow-step">SELECT<small>campos / métricas</small></div>
+            <span class="arrow">›</span>
+            <div class="flow-step mint">ORDER BY<small>orden + LIMIT</small></div>
+          </div>
+        </article>
+
+        <article class="diagram">
+          <h3>¿Qué hace cada agregado?</h3>
+          <p>Las funciones transforman muchas filas en una medida.</p>
+          <div class="stack">
+            <div class="stack-row"><span class="stack-label">COUNT(*)</span><span class="stack-bar" style="width:74%">cuenta registros</span></div>
+            <div class="stack-row"><span class="stack-label">SUM(x)</span><span class="stack-bar" style="width:90%">suma valores</span></div>
+            <div class="stack-row"><span class="stack-label">AVG(x)</span><span class="stack-bar" style="width:66%">calcula promedio</span></div>
+            <div class="stack-row"><span class="stack-label">MIN(x)</span><span class="stack-bar" style="width:49%">valor menor</span></div>
+            <div class="stack-row"><span class="stack-label">MAX(x)</span><span class="stack-bar" style="width:58%">valor mayor</span></div>
+          </div>
+        </article>
+      </div>
+
+      <article class="diagram" style="margin-top:16px">
+        <h3>WHERE y HAVING no filtran lo mismo</h3>
+        <p>WHERE reduce filas antes de calcular grupos; HAVING conserva o descarta grupos según sus indicadores.</p>
+        <div class="flow">
+          <div class="flow-step coral">Filas originales<small>todos los pedidos</small></div>
+          <span class="arrow">›</span>
+          <div class="flow-step">WHERE<small>estado = 'Pagado'</small></div>
+          <span class="arrow">›</span>
+          <div class="flow-step mint">GROUP BY<small>por ciudad</small></div>
+          <span class="arrow">›</span>
+          <div class="flow-step coral">HAVING<small>SUM(total) &gt; 100</small></div>
+          <span class="arrow">›</span>
+          <div class="flow-step">Indicador<small>ventas por ciudad</small></div>
+        </div>
+      </article>
+      <article class="diagram compare-lab" style="margin-top:16px" aria-labelledby="lab-title">
+        <div class="tag">Laboratorio · prueba y observa</div>
+        <h3 id="lab-title">¿Qué ciudades tienen al menos 2 pedidos pagados?</h3>
+        <p>La tabla muestra pedidos individuales. Primero WHERE elimina los no pagados; luego GROUP BY cuenta los pedidos de cada ciudad; al final HAVING conserva grupos con dos o más.</p>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Ciudad</th><th>Estado</th><th>Total</th></tr></thead><tbody id="lab-rows"></tbody></table></div>
+        <div class="lab-controls"><label for="lab-where">Paso 1 · condición WHERE</label><select id="lab-where"><option value="pagados">estado = 'Pagado'</option><option value="quito">ciudad = 'Quito'</option><option value="todos">Sin filtro (TRUE)</option></select><label for="lab-having">Paso 2 · condición HAVING</label><select id="lab-having"><option value="dos">COUNT(*) &gt;= 2</option><option value="tres">COUNT(*) &gt;= 3</option><option value="todos">Sin filtro de grupos</option></select><button class="check-btn" id="lab-run">Ejecutar consulta</button></div>
+        <div class="lab-result" id="lab-result" aria-live="polite">Cambia las condiciones y ejecuta la consulta para ver las filas y grupos que sobreviven.</div>
+        <pre class="answer-query show" id="lab-query">SELECT ciudad, COUNT(*) AS pedidos<br>FROM pedidos<br>WHERE estado = 'Pagado'<br>GROUP BY ciudad<br>HAVING COUNT(*) &gt;= 2;</pre>
+      </article>
+    </section>
+
+    <section class="game-section" id="reto" aria-labelledby="game-title">
+      <div class="game-shell">
+        <div class="game-head">
+          <div>
+            <div class="tag">03 · Evaluación interactiva</div>
+            <h2 id="game-title">Mini repaso · arma la consulta</h2>
+            <p>Arrastra cada bloque al paso correcto. También puedes tocar un bloque y luego tocar su espacio. Cuando completes los seis, revisa tus respuestas.</p>
+          </div>
+          <div class="score" id="score" aria-live="polite">0 / 6 correctos</div>
+        </div>
+
+        <div class="game-layout">
+          <div class="targets" id="targets" aria-label="Espacios para armar la consulta"></div>
+          <aside class="bank">
+            <h3>Bloques SQL</h3>
+            <p class="hint">Arrastra o toca para seleccionar.</p>
+            <div class="tiles" id="tiles" aria-label="Bloques disponibles"></div>
+          </aside>
+        </div>
+
+        <div class="game-actions">
+          <button class="check-btn" id="check">Comprobar consulta</button>
+          <button class="reset-btn" id="reset">Reiniciar</button>
+          <span class="feedback" id="feedback" aria-live="polite"></span>
+        </div>
+        <pre class="answer-query" id="answer" aria-label="Consulta completa"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <strong>SQL en acción</strong>
+    <span>Repaso breve · Gestión de bases de datos</span>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
