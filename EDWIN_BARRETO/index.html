@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Visual: Guía Rápida & Arena Interactiva</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2742;
+      --border: #2a3958;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --code-bg: #070b14;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    section {
+      margin-bottom: 3.8rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pill-num {
+      background: var(--primary);
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 0.85rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* SECCIÓN 1: TARJETAS */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent, var(--primary));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .card-icon {
+      font-size: 1.35rem;
+    }
+
+    .kw-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .kw {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--accent, var(--primary));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .bullets li::before {
+      content: "▸ ";
+      color: var(--accent, var(--primary));
+      font-weight: 800;
+    }
+
+    .bullets strong {
+      color: #fff;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-top: auto;
+    }
+
+    .c-kw { color: #38bdf8; font-weight: 700; }
+    .c-fn { color: #f59e0b; font-weight: 700; }
+    .c-str { color: #22c55e; }
+
+    /* SECCIÓN 2: DIAGRAMAS */
+    .diagrams-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .diagram-card h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .diagram-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 1.35rem;
+    }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .flow-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.9rem 0.7rem;
+      width: 145px;
+      text-align: center;
+      position: relative;
+    }
+
+    .step-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #0b1120;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 99px;
+    }
+
+    .step-title {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.15rem;
+    }
+
+    .step-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .flow-arrow {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .joins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .join-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+    }
+
+    .join-box h4 {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: #fff;
+    }
+
+    .join-box p {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 0.45rem;
+    }
+
+    /* SECCIÓN 3: JUEGO INTERACTIVO AVANZADO */
+    .game-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      max-width: 840px;
+      margin: 0 auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .hud-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.8rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .hud-pill.score {
+      color: var(--primary);
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .hud-pill.streak {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .mode-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      margin-bottom: 0.6rem;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      transition: width 0.35s ease;
+    }
+
+    .q-prompt {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+    }
+
+    /* Vista previa de tabla de datos */
+    .mini-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      background: var(--code-bg);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      font-family: "Fira Code", Consolas, monospace;
+    }
+
+    .mini-table th {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    /* Constructor de Consulta (Fichas clicables) */
+    .builder-zone {
+      background: var(--code-bg);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      min-height: 58px;
+      padding: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .builder-zone.active {
+      border-color: var(--primary);
+    }
+
+    .builder-placeholder {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    .token-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .token-chip {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+
+    .token-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #243356;
+      transform: translateY(-2px);
+    }
+
+    .token-chip.in-zone {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--primary);
+      color: #7dd3fc;
+    }
+
+    .token-chip:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Emparejar conceptos */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    @media (max-width: 600px) {
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .match-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .match-card.code-side {
+      font-family: "Fira Code", Consolas, monospace;
+      color: var(--primary);
+    }
+
+    .match-card.selected {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .match-card.matched {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      cursor: default;
+    }
+
+    .match-card.shake {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.18);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Opción múltiple y relleno */
+    .q-snippet {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      margin-bottom: 1.2rem;
+      white-space: pre-wrap;
+    }
+
+    .slot {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--primary);
+      border-bottom: 2px dashed var(--primary);
+      padding: 0.1rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .opt-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #243356;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--green);
+      color: #86efac;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .feedback {
+      display: none;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--green);
+      color: #86efac;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-action {
+      background: var(--primary);
+      color: #0b1120;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: #fff;
+      border-color: var(--muted);
+    }
+
+    .btn-action:hover {
+      opacity: 0.92;
+    }
+
+    .end-screen {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    .end-score {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.5rem 0;
+    }
+
+    .end-note {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Fundamentos de SQL: Guía Visual</h1>
+      <p>Palabras clave, diagramas claros y arena interactiva — sin bloques largos de texto.</p>
+    </header>
+
+    <!-- SECCIÓN 1: RESUMEN VISUAL -->
+    <section>
+      <h2 class="section-header"><span class="pill-num">1</span> Resumen Visual: Conceptos Clave</h2>
+      <div class="cards-grid">
+
+        <!-- 1. Filtrar -->
+        <article class="card" style="--accent: #38bdf8;">
+          <div class="card-top"><span class="card-icon">🔍</span> Filtrar Datos</div>
+          <div class="kw-list">
+            <span class="kw">WHERE</span>
+            <span class="kw">AND</span>
+            <span class="kw">OR</span>
+            <span class="kw">LIKE</span>
+            <span class="kw">IN</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>WHERE:</strong> Filtra filas según una condición.</li>
+            <li><strong>AND / OR:</strong> Une condiciones (ambas vs. al menos una).</li>
+            <li><strong>LIKE:</strong> Busca patrones de texto (<code>%</code> = comodín).</li>
+            <li><strong>IN:</strong> Comprueba coincidencia dentro de una lista.</li>
+          </ul>
+          <pre><span class="c-kw">SELECT</span> nombre, pais <span class="c-kw">FROM</span> clientes
+<span class="c-kw">WHERE</span> pais <span class="c-kw">IN</span> (<span class="c-str">'EC'</span>, <span class="c-str">'PE'</span>) <span class="c-kw">AND</span> nombre <span class="c-kw">LIKE</span> <span class="c-str">'A%'</span>;</pre>
+        </article>
+
+        <!-- 2. Ordenar -->
+        <article class="card" style="--accent: #22c55e;">
+          <div class="card-top"><span class="card-icon">⇅</span> Ordenar Datos</div>
+          <div class="kw-list">
+            <span class="kw">ORDER BY</span>
+            <span class="kw">ASC</span>
+            <span class="kw">DESC</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>ORDER BY:</strong> Organiza las filas del resultado final.</li>
+            <li><strong>ASC:</strong> Ascendente (1 → 9, A → Z; valor por defecto).</li>
+            <li><strong>DESC:</strong> Descendente (9 → 1, Z → A).</li>
+          </ul>
+          <pre><span class="c-kw">SELECT</span> producto, precio <span class="c-kw">FROM</span> catalogo
+<span class="c-kw">ORDER BY</span> precio <span class="c-kw">DESC</span>, producto <span class="c-kw">ASC</span>;</pre>
+        </article>
+
+        <!-- 3. Agrupar y Resumir -->
+        <article class="card" style="--accent: #f59e0b;">
+          <div class="card-top"><span class="card-icon">📊</span> Agrupar y Resumir</div>
+          <div class="kw-list">
+            <span class="kw">GROUP BY</span>
+            <span class="kw">HAVING</span>
+            <span class="kw">COUNT</span>
+            <span class="kw">SUM</span>
+            <span class="kw">AVG</span>
+            <span class="kw">MIN</span>
+            <span class="kw">MAX</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>COUNT / SUM / AVG / MIN / MAX:</strong> Calculan métricas por grupo.</li>
+            <li><strong>GROUP BY:</strong> Agrupa filas con valores idénticos.</li>
+            <li><strong>HAVING:</strong> Filtra grupos <em>después</em> de resumir.</li>
+          </ul>
+          <pre><span class="c-kw">SELECT</span> ciudad, <span class="c-fn">SUM</span>(total) <span class="c-kw">FROM</span> ventas
+<span class="c-kw">GROUP BY</span> ciudad
+<span class="c-kw">HAVING</span> <span class="c-fn">SUM</span>(total) > 1000;</pre>
+        </article>
+
+        <!-- 4. Unir Horizontal -->
+        <article class="card" style="--accent: #a855f7;">
+          <div class="card-top"><span class="card-icon">🔗</span> Unir Tablas (Horizontal)</div>
+          <div class="kw-list">
+            <span class="kw">INNER JOIN</span>
+            <span class="kw">LEFT JOIN</span>
+            <span class="kw">RIGHT JOIN</span>
+            <span class="kw">ON</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>ON:</strong> Indica la columna llave que relaciona ambas tablas.</li>
+            <li><strong>INNER JOIN:</strong> Solo filas que coinciden en ambos lados.</li>
+            <li><strong>LEFT JOIN:</strong> Toda la tabla izquierda + matches de derecha.</li>
+            <li><strong>RIGHT JOIN:</strong> Toda la tabla derecha + matches de izquierda.</li>
+          </ul>
+          <pre><span class="c-kw">SELECT</span> u.nombre, p.total <span class="c-kw">FROM</span> usuarios u
+<span class="c-kw">LEFT JOIN</span> pedidos p <span class="c-kw">ON</span> u.id = p.usuario_id;</pre>
+        </article>
+
+        <!-- 5. Unir Vertical -->
+        <article class="card" style="--accent: #ec4899;">
+          <div class="card-top"><span class="card-icon">📚</span> Unir Tablas (Vertical)</div>
+          <div class="kw-list">
+            <span class="kw">UNION</span>
+            <span class="kw">UNION ALL</span>
+          </div>
+          <ul class="bullets">
+            <li>Apila filas de dos consultas (exige mismas columnas).</li>
+            <li><strong>UNION:</strong> Apila resultados y <strong>elimina duplicados</strong>.</li>
+            <li><strong>UNION ALL:</strong> Apila <strong>todo</strong> (más rápido, conserva repetidos).</li>
+          </ul>
+          <pre><span class="c-kw">SELECT</span> email <span class="c-kw">FROM</span> leads_2025
+<span class="c-kw">UNION</span>
+<span class="c-kw">SELECT</span> email <span class="c-kw">FROM</span> leads_2026;</pre>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: DIAGRAMAS EXPLICATIVOS -->
+    <section>
+      <h2 class="section-header"><span class="pill-num">2</span> Diagrama Explicativo Visual</h2>
+      <div class="diagrams-stack">
+
+        <!-- A) Flujo de Ejecución -->
+        <div class="diagram-card">
+          <h3>A) Flujo Real de Ejecución en SQL</h3>
+          <p class="diagram-caption">Orden interno en el que el motor procesa una consulta:</p>
+          <div class="flow-row">
+            <div class="flow-step">
+              <span class="step-badge">1</span>
+              <div class="step-title">FROM / JOIN</div>
+              <div class="step-sub">Carga y une tablas</div>
+            </div>
+            <span class="flow-arrow">➔</span>
+            <div class="flow-step">
+              <span class="step-badge">2</span>
+              <div class="step-title">WHERE</div>
+              <div class="step-sub">Filtra filas</div>
+            </div>
+            <span class="flow-arrow">➔</span>
+            <div class="flow-step">
+              <span class="step-badge">3</span>
+              <div class="step-title">GROUP BY</div>
+              <div class="step-sub">Crea grupos</div>
+            </div>
+            <span class="flow-arrow">➔</span>
+            <div class="flow-step">
+              <span class="step-badge">4</span>
+              <div class="step-title">HAVING</div>
+              <div class="step-sub">Filtra grupos</div>
+            </div>
+            <span class="flow-arrow">➔</span>
+            <div class="flow-step">
+              <span class="step-badge">5</span>
+              <div class="step-title">SELECT</div>
+              <div class="step-sub">Elige columnas</div>
+            </div>
+            <span class="flow-arrow">➔</span>
+            <div class="flow-step">
+              <span class="step-badge">6</span>
+              <div class="step-title">ORDER BY</div>
+              <div class="step-sub">Ordena salida</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B) Esquema Visual JOIN vs UNION -->
+        <div class="diagram-card">
+          <h3>B) Diferencia Visual: INNER JOIN vs. LEFT JOIN vs. UNION</h3>
+          <p class="diagram-caption">Qué registros conserva cada operación entre Tabla A y Tabla B:</p>
+          <div class="joins-grid">
+
+            <div class="join-box">
+              <h4>INNER JOIN</h4>
+              <svg width="170" height="92" viewBox="0 0 170 92">
+                <defs>
+                  <clipPath id="vennLeft">
+                    <circle cx="65" cy="46" r="35" />
+                  </clipPath>
+                </defs>
+                <circle cx="65" cy="46" r="35" fill="#131c31" stroke="#64748b" stroke-width="2" />
+                <circle cx="105" cy="46" r="35" fill="#131c31" stroke="#64748b" stroke-width="2" />
+                <circle cx="105" cy="46" r="35" fill="#a855f7" clip-path="url(#vennLeft)" />
+                <text x="45" y="50" fill="#94a3b8" font-size="11" font-weight="bold">A</text>
+                <text x="118" y="50" fill="#94a3b8" font-size="11" font-weight="bold">B</text>
+              </svg>
+              <p><strong>Intersección:</strong> Solo coincidencias exactas en A y B.</p>
+            </div>
+
+            <div class="join-box">
+              <h4>LEFT JOIN</h4>
+              <svg width="170" height="92" viewBox="0 0 170 92">
+                <circle cx="65" cy="46" r="35" fill="#38bdf8" fill-opacity="0.85" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="105" cy="46" r="35" fill="#131c31" fill-opacity="0.55" stroke="#64748b" stroke-width="2" />
+                <circle cx="65" cy="46" r="35" fill="none" stroke="#38bdf8" stroke-width="2" />
+                <text x="45" y="50" fill="#0b1120" font-size="11" font-weight="bold">A</text>
+                <text x="118" y="50" fill="#94a3b8" font-size="11" font-weight="bold">B</text>
+              </svg>
+              <p><strong>Todo A + match B:</strong> Conserva toda la izquierda (pone NULL sin match).</p>
+            </div>
+
+            <div class="join-box">
+              <h4>UNION / UNION ALL</h4>
+              <svg width="170" height="92" viewBox="0 0 170 92">
+                <rect x="38" y="10" width="94" height="28" rx="5" fill="#ec4899" />
+                <text x="85" y="28" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">TABLA A (Filas)</text>
+                <path d="M85 41 L85 51" stroke="#f8fafc" stroke-width="2" />
+                <rect x="38" y="54" width="94" height="28" rx="5" fill="#f59e0b" />
+                <text x="85" y="72" text-anchor="middle" fill="#0b1120" font-size="11" font-weight="bold">TABLA B (Filas)</text>
+              </svg>
+              <p><strong>Apilado vertical:</strong> Pone las filas de B debajo de A.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: JUEGO INTERACTIVO -->
+    <section>
+      <h2 class="section-header"><span class="pill-num">3</span> Arena Interactiva de SQL (4 Modos de Juego)</h2>
+      <div class="game-box">
+        <div id="play-area">
+          <div class="game-hud">
+            <span id="counter-label" style="color: var(--muted); font-weight: 600;">Reto 1 de 8</span>
+            <div class="hud-group">
+              <span class="hud-pill streak" id="streak-pill">🔥 Racha: 0</span>
+              <span class="hud-pill score">⭐ Puntos: <span id="score-label">0</span></span>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+
+          <div id="dynamic-stage"></div>
+
+          <div class="feedback" id="feedback"></div>
+
+          <div class="actions-row">
+            <button class="btn-secondary" id="clear-btn" style="display: none;">Limpiar bloques</button>
+            <button class="btn-action" id="check-btn" style="display: none;">Comprobar Consulta ✓</button>
+            <button class="btn-action" id="next-btn" style="display: none; margin-left: auto;">Siguiente Reto ➔</button>
+          </div>
+        </div>
+
+        <div class="end-screen" id="end-screen">
+          <h3>¡Arena Completada!</h3>
+          <div class="end-score" id="final-score">0 pts</div>
+          <p class="end-note" id="final-note"></p>
+          <button class="btn-action" id="restart-btn">↻ Volver a Jugar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const challenges = [
+      {
+        type: "builder",
+        badge: "🧩 Modo 1: Arma la Consulta",
+        prompt: "Haz clic en los bloques en el orden correcto para filtrar clientes de Ecuador ('EC') ordenados por nombre de la A a la Z:",
+        tokens: ["ORDER BY nombre ASC", "FROM clientes", "SELECT nombre", "WHERE pais = 'EC'"],
+        correctOrder: ["SELECT nombre", "FROM clientes", "WHERE pais = 'EC'", "ORDER BY nombre ASC"],
+        why: "La sintaxis escrita siempre sigue: SELECT ➔ FROM ➔ WHERE ➔ ORDER BY."
+      },
+      {
+        type: "table_predict",
+        badge: "📊 Modo 2: Simulador de Resultado",
+        prompt: "Observa esta tabla 'ventas'. ¿Cuántas filas devolverá la consulta de abajo?",
+        table: {
+          headers: ["id", "ciudad", "monto"],
+          rows: [
+            ["1", "Quito", "400"],
+            ["2", "Quito", "700"],
+            ["3", "Cuenca", "300"],
+            ["4", "Guayaquil", "1200"]
+          ]
+        },
+        snippet: "SELECT ciudad, SUM(monto) AS total\nFROM ventas\nGROUP BY ciudad\nHAVING SUM(monto) > 1000;",
+        options: ["1 fila (Guayaquil)", "2 filas (Quito y Guayaquil)", "3 filas (todas las ciudades)", "0 filas"],
+        answer: "2 filas (Quito y Guayaquil)",
+        why: "Al agrupar por ciudad, Quito suma 1100 (400+700) y Guayaquil 1200; ambas superan 1000."
+      },
+      {
+        type: "match",
+        badge: "⚡ Modo 3: Conecta el Concepto",
+        prompt: "Haz clic en una cláusula de la izquierda y luego en su función correcta a la derecha:",
+        pairs: [
+          { left: "HAVING", right: "Filtra grupos ya resumidos" },
+          { left: "UNION ALL", right: "Apila filas conservando duplicados" },
+          { left: "LEFT JOIN", right: "Mantiene toda la tabla izquierda" },
+          { left: "LIKE '%a'", right: "Textos terminados en letra 'a'" }
+        ],
+        why: "¡Excelente! Conectaste las 4 cláusulas clave sin errores."
+      },
+      {
+        type: "builder",
+        badge: "🧩 Modo 1: Arma la Consulta",
+        prompt: "Construye la consulta para contar cuántos pedidos tiene cada usuario:",
+        tokens: ["GROUP BY usuario_id", "COUNT(id)", "FROM pedidos", "SELECT usuario_id,"],
+        correctOrder: ["SELECT usuario_id,", "COUNT(id)", "FROM pedidos", "GROUP BY usuario_id"],
+        why: "Toda columna no agregada en SELECT (usuario_id) debe ir dentro de GROUP BY."
+      },
+      {
+        type: "fill",
+        badge: "🎯 Modo 4: Completa el Código",
+        prompt: "Quieres obtener una lista de correos de dos años distintos SIN que se repitan:",
+        snippet: "SELECT email FROM clientes_2025\n___\nSELECT email FROM clientes_2026;",
+        options: ["INNER JOIN", "UNION", "UNION ALL", "ON"],
+        answer: "UNION",
+        why: "UNION apila verticalmente dos consultas y elimina automáticamente los registros duplicados."
+      },
+      {
+        type: "table_predict",
+        badge: "📊 Modo 2: Simulador de Resultado",
+        prompt: "Si haces un LEFT JOIN de Usuarios (3 filas) con Pedidos (solo 1 usuario compró), ¿cuántas filas salen?",
+        table: {
+          headers: ["usuarios.id", "usuarios.nombre", "pedidos.total"],
+          rows: [
+            ["1", "Ana", "50.00"],
+            ["2", "Luis", "NULL"],
+            ["3", "Sofía", "NULL"]
+          ]
+        },
+        snippet: "SELECT u.nombre, p.total\nFROM usuarios u\nLEFT JOIN pedidos p ON u.id = p.usuario_id;",
+        options: ["1 fila (solo Ana)", "3 filas (Luis y Sofía salen con NULL)", "2 filas (solo los NULL)", "Error de sintaxis"],
+        answer: "3 filas (Luis y Sofía salen con NULL)",
+        why: "LEFT JOIN nunca descarta filas de la tabla izquierda; rellena con NULL donde no hay pedido."
+      },
+      {
+        type: "builder",
+        badge: "🧩 Modo 1: Arma la Consulta",
+        prompt: "Ordena el flujo REAL en el que el motor SQL ejecuta una consulta por dentro:",
+        tokens: ["SELECT", "WHERE", "FROM / JOIN", "GROUP BY"],
+        correctOrder: ["FROM / JOIN", "WHERE", "GROUP BY", "SELECT"],
+        why: "Primero carga tablas (FROM), luego filtra filas (WHERE), agrupa (GROUP BY) y al final proyecta (SELECT)."
+      },
+      {
+        type: "fill",
+        badge: "🎯 Modo 4: Completa el Código",
+        prompt: "Filtra los productos cuya categoría sea 'Laptop', 'Tablet' o 'Monitor' de forma limpia:",
+        snippet: "SELECT * FROM productos WHERE categoria ___ ('Laptop', 'Tablet', 'Monitor');",
+        options: ["LIKE", "BETWEEN", "IN", "HAVING"],
+        answer: "IN",
+        why: "IN verifica si el valor coincide con cualquiera de los elementos dentro de una lista."
+      }
+    ];
+
+    let idx = 0;
+    let points = 0;
+    let streak = 0;
+    let locked = false;
+
+    // Estado específico para builder y match
+    let builtTokens = [];
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    const counterLabel = document.getElementById("counter-label");
+    const scoreLabel = document.getElementById("score-label");
+    const streakPill = document.getElementById("streak-pill");
+    const progressBar = document.getElementById("progress-bar");
+    const dynamicStage = document.getElementById("dynamic-stage");
+    const feedback = document.getElementById("feedback");
+    const clearBtn = document.getElementById("clear-btn");
+    const checkBtn = document.getElementById("check-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const playArea = document.getElementById("play-area");
+    const endScreen = document.getElementById("end-screen");
+    const finalScore = document.getElementById("final-score");
+    const finalNote = document.getElementById("final-note");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function updateHud() {
+      counterLabel.textContent = `Reto ${idx + 1} de ${challenges.length}`;
+      scoreLabel.textContent = points;
+      streakPill.textContent = `🔥 Racha: ${streak}`;
+      progressBar.style.width = `${(idx / challenges.length) * 100}%`;
+    }
+
+    function resetControls() {
+      locked = false;
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      clearBtn.style.display = "none";
+      checkBtn.style.display = "none";
+      nextBtn.style.display = "none";
+      dynamicStage.innerHTML = "";
+    }
+
+    function awardWin(msg) {
+      locked = true;
+      streak++;
+      const bonus = streak >= 2 ? 20 : 0;
+      points += 100 + bonus;
+      updateHud();
+      feedback.className = "feedback correct";
+      feedback.textContent = `✓ ¡Correcto! (+${100 + bonus} pts) ${msg}`;
+      nextBtn.textContent = idx === challenges.length - 1 ? "Ver Resultado Final 🏆" : "Siguiente Reto ➔";
+      nextBtn.style.display = "inline-block";
+    }
+
+    function registerLoss(msg) {
+      locked = true;
+      streak = 0;
+      updateHud();
+      feedback.className = "feedback wrong";
+      feedback.textContent = `✕ Casi. ${msg}`;
+      nextBtn.textContent = idx === challenges.length - 1 ? "Ver Resultado Final 🏆" : "Siguiente Reto ➔";
+      nextBtn.style.display = "inline-block";
+    }
+
+    function renderChallenge() {
+      resetControls();
+      updateHud();
+      const ch = challenges[idx];
+
+      const badge = document.createElement("div");
+      badge.className = "mode-tag";
+      badge.textContent = ch.badge;
+      dynamicStage.appendChild(badge);
+
+      const prompt = document.createElement("div");
+      prompt.className = "q-prompt";
+      prompt.textContent = ch.prompt;
+      dynamicStage.appendChild(prompt);
+
+      if (ch.type === "builder") renderBuilder(ch);
+      if (ch.type === "table_predict") renderTablePredict(ch);
+      if (ch.type === "match") renderMatch(ch);
+      if (ch.type === "fill") renderFill(ch);
+    }
+
+    /* MODO 1: BUILDER (ARMAR CONSULTA) */
+    function renderBuilder(ch) {
+      builtTokens = [];
+      const zone = document.createElement("div");
+      zone.className = "builder-zone";
+      zone.innerHTML = `<span class="builder-placeholder">Toca los bloques de abajo para armar la consulta aquí...</span>`;
+      dynamicStage.appendChild(zone);
+
+      const bank = document.createElement("div");
+      bank.className = "token-bank";
+      dynamicStage.appendChild(bank);
+
+      const shuffled = [...ch.tokens].sort(() => Math.random() - 0.5);
+
+      function syncZone() {
+        zone.innerHTML = "";
+        if (builtTokens.length === 0) {
+          zone.classList.remove("active");
+          zone.innerHTML = `<span class="builder-placeholder">Toca los bloques de abajo para armar la consulta aquí...</span>`;
+        } else {
+          zone.classList.add("active");
+          builtTokens.forEach((item, pos) => {
+            const chip = document.createElement("button");
+            chip.className = "token-chip in-zone";
+            chip.textContent = item.text;
+            chip.disabled = locked;
+            chip.title = "Clic para quitar";
+            chip.addEventListener("click", () => {
+              if (locked) return;
+              builtTokens.splice(pos, 1);
+              item.btnRef.disabled = false;
+              syncZone();
+            });
+            zone.appendChild(chip);
+          });
+        }
+        checkBtn.style.display = builtTokens.length === ch.correctOrder.length && !locked ? "inline-block" : "none";
+        clearBtn.style.display = builtTokens.length > 0 && !locked ? "inline-block" : "none";
+      }
+
+      shuffled.forEach(text => {
+        const btn = document.createElement("button");
+        btn.className = "token-chip";
+        btn.textContent = text;
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          btn.disabled = true;
+          builtTokens.push({ text, btnRef: btn });
+          syncZone();
+        });
+        bank.appendChild(btn);
+      });
+
+      clearBtn.onclick = () => {
+        if (locked) return;
+        builtTokens.forEach(i => (i.btnRef.disabled = false));
+        builtTokens = [];
+        syncZone();
+      };
+
+      checkBtn.onclick = () => {
+        if (locked) return;
+        clearBtn.style.display = "none";
+        checkBtn.style.display = "none";
+        const userSeq = builtTokens.map(i => i.text);
+        const isRight = JSON.stringify(userSeq) === JSON.stringify(ch.correctOrder);
+        syncZone();
+        if (isRight) {
+          awardWin(ch.why);
+        } else {
+          registerLoss(`Orden esperado: ${ch.correctOrder.join(" ")} — ${ch.why}`);
+        }
+      };
+    }
+
+    /* MODO 2: SIMULADOR CON TABLA */
+    function renderTablePredict(ch) {
+      const wrap = document.createElement("div");
+      wrap.className = "mini-table-wrap";
+      const tbl = document.createElement("table");
+      tbl.className = "mini-table";
+      const thead = `<thead><tr>${ch.table.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${ch.table.rows
+        .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`)
+        .join("")}</tbody>`;
+      tbl.innerHTML = thead + tbody;
+      wrap.appendChild(tbl);
+      dynamicStage.appendChild(wrap);
+
+      const snip = document.createElement("div");
+      snip.className = "q-snippet";
+      snip.textContent = ch.snippet;
+      dynamicStage.appendChild(snip);
+
+      renderOptions(ch);
+    }
+
+    /* MODO 3: EMPAREJAR CONCEPTOS */
+    function renderMatch(ch) {
+      selectedLeft = null;
+      matchedCount = 0;
+
+      const grid = document.createElement("div");
+      grid.className = "match-grid";
+      const leftCol = document.createElement("div");
+      leftCol.className = "match-col";
+      const rightCol = document.createElement("div");
+      rightCol.className = "match-col";
+
+      const leftItems = [...ch.pairs].sort(() => Math.random() - 0.5);
+      const rightItems = [...ch.pairs].sort(() => Math.random() - 0.5);
+
+      leftItems.forEach(pair => {
+        const btn = document.createElement("button");
+        btn.className = "match-card code-side";
+        btn.textContent = pair.left;
+        btn.dataset.key = pair.left;
+        btn.addEventListener("click", () => {
+          if (locked || btn.classList.contains("matched")) return;
+          leftCol.querySelectorAll(".match-card").forEach(el => el.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedLeft = btn;
+        });
+        leftCol.appendChild(btn);
+      });
+
+      rightItems.forEach(pair => {
+        const btn = document.createElement("button");
+        btn.className = "match-card";
+        btn.textContent = pair.right;
+        btn.dataset.key = pair.left;
+        btn.addEventListener("click", () => {
+          if (locked || !selectedLeft || btn.classList.contains("matched")) return;
+          if (selectedLeft.dataset.key === btn.dataset.key) {
+            selectedLeft.classList.remove("selected");
+            selectedLeft.classList.add("matched");
+            btn.classList.add("matched");
+            selectedLeft = null;
+            matchedCount++;
+            if (matchedCount === ch.pairs.length) {
+              awardWin(ch.why);
+            }
+          } else {
+            streak = 0;
+            updateHud();
+            const wrongLeft = selectedLeft;
+            wrongLeft.classList.remove("selected");
+            wrongLeft.classList.add("shake");
+            btn.classList.add("shake");
+            selectedLeft = null;
+            setTimeout(() => {
+              wrongLeft.classList.remove("shake");
+              btn.classList.remove("shake");
+            }, 350);
+          }
+        });
+        rightCol.appendChild(btn);
+      });
+
+      grid.appendChild(leftCol);
+      grid.appendChild(rightCol);
+      dynamicStage.appendChild(grid);
+    }
+
+    /* MODO 4: COMPLETAR CÓDIGO */
+    function renderFill(ch) {
+      const snip = document.createElement("div");
+      snip.className = "q-snippet";
+      snip.innerHTML = ch.snippet.replace("___", `<span class="slot" id="fill-slot">?</span>`);
+      dynamicStage.appendChild(snip);
+      renderOptions(ch, true);
+    }
+
+    function renderOptions(ch, isFill = false) {
+      const list = document.createElement("div");
+      list.className = "options-list";
+
+      ch.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          list.querySelectorAll(".opt-btn").forEach(b => (b.disabled = true));
+          if (isFill) {
+            const slot = document.getElementById("fill-slot");
+            if (slot) slot.textContent = ch.answer;
+          }
+          if (opt === ch.answer) {
+            btn.classList.add("correct");
+            awardWin(ch.why);
+          } else {
+            btn.classList.add("wrong");
+            list.querySelectorAll(".opt-btn").forEach(b => {
+              if (b.textContent === ch.answer) b.classList.add("correct");
+            });
+            registerLoss(ch.why);
+          }
+        });
+        list.appendChild(btn);
+      });
+
+      dynamicStage.appendChild(list);
+    }
+
+    nextBtn.addEventListener("click", () => {
+      idx++;
+      if (idx < challenges.length) {
+        renderChallenge();
+      } else {
+        playArea.style.display = "none";
+        endScreen.style.display = "block";
+        finalScore.textContent = `${points} pts`;
+        finalNote.textContent =
+          points >= 800
+            ? "¡Nivel Maestro SQL! Armaste consultas, simulaste resultados y conectaste todos los conceptos."
+            : points >= 500
+            ? "¡Gran desempeño! Ya manejas muy bien la lógica de consultas SQL."
+            : "Buen calentamiento. Repasa las tarjetas de arriba y supera tu récord.";
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      idx = 0;
+      points = 0;
+      streak = 0;
+      endScreen.style.display = "none";
+      playArea.style.display = "block";
+      renderChallenge();
+    });
+
+    renderChallenge();
+  </script>
+</body>
+</html>
