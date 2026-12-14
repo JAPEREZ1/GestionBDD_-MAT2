@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Quest - Hackea la consulta</title>
+    <style>
+        *{box-sizing:border-box}
+        body{
+            margin:0;background:#07111f;color:#e5e7eb;
+            font-family:Consolas,monospace;min-height:100vh;
+            display:flex;justify-content:center;align-items:center;padding:20px;
+        }
+        .game{width:100%;max-width:850px}
+        header{text-align:center;margin-bottom:25px}
+        header h1{color:#4ade80;font-size:clamp(25px,5vw,40px);margin:10px}
+        header p{color:#94a3b8}
+        .panel{
+            background:#101e30;border:1px solid #263b50;
+            border-radius:18px;padding:22px;margin-bottom:17px;
+            box-shadow:0 10px 35px #0005;
+        }
+        .stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        .stat{background:#071525;padding:12px;border-radius:10px;flex:1;text-align:center}
+        .stat strong{display:block;color:#4ade80;font-size:23px;margin-top:5px}
+        .progress{height:9px;background:#263449;border-radius:20px;margin:17px 0;overflow:hidden}
+        .bar{height:100%;width:0;background:#4ade80;transition:.3s}
+        .tag{color:#4ade80;font-size:12px;letter-spacing:2px}
+        h2{margin-top:10px}
+        .description{color:#a8b8ca;line-height:1.6}
+        .code{
+            background:#020b14;color:#86efac;padding:20px;
+            border-radius:12px;font-size:16px;line-height:1.9;
+            overflow-x:auto;border-left:4px solid #22c55e;
+            white-space:pre-wrap;
+        }
+        .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+        .option{
+            background:#17283c;border:1px solid #344b64;color:white;
+            padding:15px;border-radius:10px;text-align:left;
+            cursor:pointer;font-family:inherit;font-size:15px;
+            transition:.2s;
+        }
+        .option:hover{border-color:#4ade80;background:#203b4d}
+        .option.selected{border-color:#4ade80;background:#16432f}
+        .option:disabled{cursor:default;opacity:.8}
+        button{
+            background:#16a34a;color:white;border:0;padding:13px 20px;
+            border-radius:9px;font-family:inherit;font-weight:bold;
+            cursor:pointer;font-size:14px;
+        }
+        button:hover{background:#15803d}
+        button:disabled{opacity:.4;cursor:not-allowed}
+        .secondary{background:#334155}
+        .secondary:hover{background:#475569}
+        .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+        .feedback{padding:15px;border-radius:10px;margin-top:17px;line-height:1.6}
+        .good{background:#123c2b;color:#86efac;border:1px solid #166534}
+        .bad{background:#471d27;color:#fca5a5;border:1px solid #991b1b}
+        .hint{color:#facc15;font-size:13px;margin-top:15px}
+        .hidden{display:none}
+        .center{text-align:center}
+        .big{font-size:48px}
+        footer{text-align:center;color:#64748b;font-size:12px;margin-top:20px}
+        @media(max-width:550px){
+            .options{grid-template-columns:1fr}
+            .panel{padding:16px}
+        }
+    </style>
+</head>
+<body>
+<div class="game">
+    <header>
+        <div style="font-size:35px">💻</div>
+        <h1>SQL QUEST</h1>
+        <p>HACKÉA LA CONSULTA · Entrena tus habilidades SQL</p>
+    </header>
+
+    <div class="panel">
+        <div class="stats">
+            <div class="stat">EXPERIENCIA<strong id="xp">0 XP</strong></div>
+            <div class="stat">VIDAS<strong id="lives">❤️❤️❤️</strong></div>
+            <div class="stat">NIVEL<strong id="level">1</strong></div>
+        </div>
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="stats" style="color:#94a3b8;font-size:12px">
+            <span id="mission">MISIÓN 1 DE 5</span>
+            <span id="percent">0% COMPLETADO</span>
+        </div>
+    </div>
+
+    <div class="panel" id="gamePanel">
+        <div class="tag" id="category">SISTEMA SQL</div>
+        <h2 id="title">Infiltración a la base de datos</h2>
+        <p class="description" id="description">
+            El sistema de seguridad está bloqueado. Completa las consultas SQL para obtener acceso.
+        </p>
+        <div class="code" id="code">-- Esperando conexión...</div>
+        <div class="hint" id="hint"></div>
+        <div class="options" id="options"></div>
+        <div id="feedback"></div>
+        <div class="actions">
+            <button class="secondary" id="hintBtn" onclick="showHint()">💡 Solicitar pista</button>
+            <button id="checkBtn" onclick="checkAnswer()" disabled>⚡ Ejecutar consulta</button>
+            <button id="nextBtn" class="hidden" onclick="nextQuestion()">Siguiente misión →</button>
+        </div>
+    </div>
+
+    <div class="panel center hidden" id="endPanel">
+        <div class="big" id="endIcon">🏆</div>
+        <h2 id="endTitle">¡Misión completada!</h2>
+        <p class="description" id="endText"></p>
+        <h1 style="color:#4ade80" id="finalXP">0 XP</h1>
+        <button onclick="startGame()">🔄 Nueva partida</button>
+    </div>
+
+    <footer>SQL QUEST · Aprende SQL mientras juegas</footer>
+</div>
+
+<script>
+    const bank = [
+        {
+            category:"ALIAS · AS",
+            title:"Identidad secreta",
+            description:"Necesitas cambiar el nombre de una columna para que aparezca con un título más profesional.",
+            code:"SELECT nombre AS ______\nFROM clientes;",
+            options:["Nombre_Cliente","RENAME nombre","CHANGE nombre","UPDATE nombre"],
+            answer:"Nombre_Cliente",
+            hint:"AS permite asignar un alias temporal a una columna.",
+            explanation:"AS crea un alias. La columna nombre aparecerá como Nombre_Cliente."
+        },
+        {
+            category:"AGREGACIÓN · SUM",
+            title:"Roba el total de ventas",
+            description:"El sistema necesita calcular cuánto dinero se ha vendido en total.",
+            code:"SELECT ______(total) AS ventas_totales\nFROM pedidos;",
+            options:["AVG","MAX","SUM","MIN"],
+            answer:"SUM",
+            hint:"Esta función suma todos los valores de una columna.",
+            explanation:"SUM(total) suma todos los valores de la columna total."
+        },
+        {
+            category:"AGREGACIÓN · AVG",
+            title:"Calcula el promedio",
+            description:"El administrador quiere conocer el precio promedio de todos los productos.",
+            code:"SELECT ______(precio) AS promedio\nFROM productos;",
+            options:["MIN","AVG","SUM","MAX"],
+            answer:"AVG",
+            hint:"Su nombre viene de average, que significa promedio.",
+            explanation:"AVG calcula la media aritmética de los valores."
+        },
+        {
+            category:"AGREGACIÓN · MAX",
+            title:"Encuentra el producto más caro",
+            description:"Localiza el precio más alto de la tienda.",
+            code:"SELECT ______(precio) AS precio_maximo\nFROM productos;",
+            options:["MIN","AVG","MAX","SUM"],
+            answer:"MAX",
+            hint:"Busca el valor más grande de una columna.",
+            explanation:"MAX devuelve el valor máximo."
+        },
+        {
+            category:"AGREGACIÓN · MIN",
+            title:"El producto más económico",
+            description:"Encuentra el precio más bajo de todos los productos.",
+            code:"SELECT ______(precio) AS precio_minimo\nFROM productos;",
+            options:["SUM","MAX","AVG","MIN"],
+            answer:"MIN",
+            hint:"Busca el valor más pequeño.",
+            explanation:"MIN devuelve el valor mínimo."
+        },
+        {
+            category:"ORDENAMIENTO · ORDER BY",
+            title:"Orden alfabético",
+            description:"Organiza los nombres de los clientes de A hasta Z.",
+            code:"SELECT nombre\nFROM clientes\nORDER BY nombre ______;",
+            options:["DESC","SUM","ASC","AVG"],
+            answer:"ASC",
+            hint:"ASC significa ascendente.",
+            explanation:"ASC ordena de menor a mayor o alfabéticamente."
+        },
+        {
+            category:"ORDENAMIENTO · DESC",
+            title:"Orden inverso",
+            description:"Muestra primero el producto con el precio más alto.",
+            code:"SELECT nombre, precio\nFROM productos\nORDER BY precio ______;",
+            options:["ASC","DESC","MIN","AS"],
+            answer:"DESC",
+            hint:"DESC ordena de mayor a menor.",
+            explanation:"DESC ordena los resultados en orden descendente."
+        },
+        {
+            category:"CONSULTAS · WHERE",
+            title:"Encuentra al cliente",
+            description:"Solo quieres mostrar los clientes que viven en Cuenca.",
+            code:"SELECT * FROM clientes\n______ ciudad = 'Cuenca';",
+            options:["ORDER BY","GROUP BY","WHERE","HAVING"],
+            answer:"WHERE",
+            hint:"Esta palabra permite establecer una condición.",
+            explanation:"WHERE filtra registros según una condición."
+        },
+        {
+            category:"CONSULTAS · SELECT",
+            title:"Acceso a los datos",
+            description:"Necesitas consultar todas las columnas de una tabla.",
+            code:"______ * FROM clientes;",
+            options:["INSERT","SELECT","UPDATE","DELETE"],
+            answer:"SELECT",
+            hint:"Es el comando utilizado para consultar información.",
+            explanation:"SELECT permite recuperar datos de una tabla."
+        },
+        {
+            category:"BASE DE DATOS · CREATE",
+            title:"Construye el servidor",
+            description:"Crea una nueva base de datos llamada tienda.",
+            code:"______ DATABASE tienda;",
+            options:["INSERT","ALTER","CREATE","SELECT"],
+            answer:"CREATE",
+            hint:"Significa crear.",
+            explanation:"CREATE DATABASE crea una base de datos."
+        },
+        {
+            category:"ESTRUCTURA · CREATE TABLE",
+            title:"Construye una tabla",
+            description:"Necesitas crear una tabla llamada clientes.",
+            code:"CREATE ______ clientes (\n id_cliente INT PRIMARY KEY\n);",
+            options:["DATABASE","TABLE","COLUMN","INDEX"],
+            answer:"TABLE",
+            hint:"Una tabla almacena registros y columnas.",
+            explanation:"CREATE TABLE crea una nueva tabla."
+        },
+        {
+            category:"ESTRUCTURA · PRIMARY KEY",
+            title:"Identificación única",
+            description:"Selecciona la restricción que identifica de forma única cada registro.",
+            code:"CREATE TABLE clientes (\n id INT ______\n);",
+            options:["FOREIGN KEY","DEFAULT","PRIMARY KEY","NOT NULL"],
+            answer:"PRIMARY KEY",
+            hint:"Es la clave principal.",
+            explanation:"PRIMARY KEY identifica de forma única cada fila."
+        },
+        {
+            category:"ESTRUCTURA · AUTO_INCREMENT",
+            title:"Identificador automático",
+            description:"Quieres que el ID aumente automáticamente con cada nuevo registro.",
+            code:"id INT PRIMARY KEY ______",
+            options:["AUTO_INCREMENT","VARCHAR","DESC","SUM"],
+            answer:"AUTO_INCREMENT",
+            hint:"Incrementa automáticamente el valor.",
+            explanation:"AUTO_INCREMENT genera identificadores consecutivos automáticamente."
+        },
+        {
+            category:"CONSULTAS · COUNT",
+            title:"Cuenta los registros",
+            description:"Necesitas saber cuántos clientes existen.",
+            code:"SELECT ______(*) AS cantidad\nFROM clientes;",
+            options:["SUM","COUNT","MAX","AVG"],
+            answer:"COUNT",
+            hint:"Cuenta filas o valores.",
+            explanation:"COUNT(*) cuenta el número de registros."
+        },
+        {
+            category:"CONSULTAS · DISTINCT",
+            title:"Elimina duplicados",
+            description:"Quieres ver las ciudades sin repetirlas.",
+            code:"SELECT ______ ciudad\nFROM clientes;",
+            options:["UNIQUE","ONLY","DISTINCT","GROUP"],
+            answer:"DISTINCT",
+            hint:"Devuelve valores diferentes.",
+            explanation:"DISTINCT elimina duplicados del resultado."
+        },
+        {
+            category:"RELACIONES · JOIN",
+            title:"Conecta las tablas",
+            description:"Necesitas relacionar pedidos con clientes.",
+            code:"SELECT * FROM pedidos\n______ clientes\nON pedidos.id_cliente = clientes.id_cliente;",
+            options:["ORDER","JOIN","GROUP","CREATE"],
+            answer:"JOIN",
+            hint:"Permite combinar registros de tablas relacionadas.",
+            explanation:"JOIN combina filas de dos o más tablas."
+        },
+        {
+            category:"FILTROS · LIKE",
+            title:"Busca por coincidencia",
+            description:"Busca los clientes cuyo nombre comienza por A.",
+            code:"SELECT * FROM clientes\nWHERE nombre ______ 'A%';",
+            options:["IN","LIKE","BETWEEN","IS"],
+            answer:"LIKE",
+            hint:"Se utiliza para buscar patrones.",
+            explanation:"LIKE permite buscar coincidencias mediante patrones."
+        },
+        {
+            category:"CONSULTAS · BETWEEN",
+            title:"Rango de precios",
+            description:"Busca productos cuyo precio esté entre 10 y 50.",
+            code:"SELECT * FROM productos\nWHERE precio ______ 10 AND 50;",
+            options:["LIKE","IN","BETWEEN","IS"],
+            answer:"BETWEEN",
+            hint:"Esta palabra indica un rango entre dos valores.",
+            explanation:"BETWEEN filtra valores dentro de un rango."
+        },
+        {
+            category:"CONSULTAS · IN",
+            title:"Selecciona varias ciudades",
+            description:"Muestra clientes de Cuenca o Quito.",
+            code:"SELECT * FROM clientes\nWHERE ciudad ______ ('Cuenca','Quito');",
+            options:["IN","LIKE","AS","ON"],
+            answer:"IN",
+            hint:"Comprueba si un valor está dentro de una lista.",
+            explanation:"IN permite comparar con varios valores posibles."
+        },
+        {
+            category:"CONSULTAS · LIMIT",
+            title:"Limita el acceso",
+            description:"Solo necesitas mostrar los primeros cinco productos.",
+            code:"SELECT * FROM productos\n______ 5;",
+            options:["TOP","LIMIT","COUNT","MAX"],
+            answer:"LIMIT",
+            hint:"Limita la cantidad de resultados.",
+            explanation:"LIMIT restringe el número de filas devueltas."
+        },
+        {
+            category:"AGREGACIÓN · GROUP BY",
+            title:"Agrupa los pedidos",
+            description:"Agrupa los pedidos según su estado.",
+            code:"SELECT estado, COUNT(*)\nFROM pedidos\n______ estado;",
+            options:["ORDER BY","GROUP BY","WHERE","LIMIT"],
+            answer:"GROUP BY",
+            hint:"Agrupa registros que comparten valores.",
+            explanation:"GROUP BY agrupa filas para realizar cálculos por grupo."
+        },
+        {
+            category:"CONSULTAS · UPDATE",
+            title:"Actualiza información",
+            description:"Quieres modificar el precio de un producto.",
+            code:"______ productos\nSET precio = 25\nWHERE id_producto = 1;",
+            options:["SELECT","UPDATE","INSERT","CREATE"],
+            answer:"UPDATE",
+            hint:"Este comando modifica registros existentes.",
+            explanation:"UPDATE modifica los datos de una tabla."
+        },
+        {
+            category:"CONSULTAS · INSERT",
+            title:"Añade un nuevo cliente",
+            description:"Inserta un registro nuevo en la tabla clientes.",
+            code:"______ INTO clientes (nombre)\nVALUES ('Carlos');",
+            options:["UPDATE","SELECT","INSERT","ALTER"],
+            answer:"INSERT",
+            hint:"Se utiliza para agregar registros.",
+            explanation:"INSERT INTO inserta nuevos registros."
+        },
+        {
+            category:"CONSULTAS · DELETE",
+            title:"Elimina un registro",
+            description:"Elimina el cliente que tenga ID 5.",
+            code:"______ FROM clientes\nWHERE id_cliente = 5;",
+            options:["REMOVE","DROP","DELETE","UPDATE"],
+            answer:"DELETE",
+            hint:"Elimina filas de una tabla.",
+            explanation:"DELETE FROM elimina registros según una condición."
+        },
+        {
+            category:"ALIAS · AS",
+            title:"Nombre encubierto",
+            description:"Asigna el alias 'Ganancia' a la columna total.",
+            code:"SELECT total ______ Ganancia\nFROM pedidos;",
+            options:["IS","AS","ON","BY"],
+            answer:"AS",
+            hint:"Es la palabra que permite cambiar el nombre mostrado.",
+            explanation:"AS asigna el alias Ganancia a la columna total."
+        }
+    ];
+
+    let questions=[];
+    let current=0;
+    let xp=0;
+    let lives=3;
+    let selected="";
+    let hintUsed=false;
+    let answered=false;
+    let correct=0;
+
+    function shuffle(array){
+        return [...array].sort(()=>Math.random()-.5);
+    }
+
+    function startGame(){
+        questions=shuffle(bank).slice(0,5);
+        current=0;
+        xp=0;
+        lives=3;
+        correct=0;
+        document.getElementById("gamePanel").classList.remove("hidden");
+        document.getElementById("endPanel").classList.add("hidden");
+        render();
+        updateStats();
+    }
+
+    function render(){
+        const q=questions[current];
+        selected="";
+        hintUsed=false;
+        answered=false;
+
+        document.getElementById("category").textContent=q.category;
+        document.getElementById("title").textContent=q.title;
+        document.getElementById("description").textContent=q.description;
+        document.getElementById("code").textContent=q.code;
+        document.getElementById("hint").textContent="";
+        document.getElementById("feedback").innerHTML="";
+        document.getElementById("nextBtn").classList.add("hidden");
+        document.getElementById("checkBtn").classList.remove("hidden");
+        document.getElementById("checkBtn").disabled=true;
+        document.getElementById("hintBtn").disabled=false;
+
+        const options=document.getElementById("options");
+        options.innerHTML="";
+
+        shuffle(q.options).forEach((option,i)=>{
+            const btn=document.createElement("button");
+            btn.className="option";
+            btn.textContent=String.fromCharCode(65+i)+") "+option;
+            btn.onclick=()=>{
+                if(answered)return;
+                selected=option;
+                document.querySelectorAll(".option").forEach(b=>b.classList.remove("selected"));
+                btn.classList.add("selected");
+                document.getElementById("checkBtn").disabled=false;
+            };
+            options.appendChild(btn);
+        });
+
+        document.getElementById("mission").textContent=
+            "MISIÓN "+(current+1)+" DE "+questions.length;
+        updateStats();
+    }
+
+    function showHint(){
+        if(hintUsed||answered)return;
+        hintUsed=true;
+        document.getElementById("hint").textContent="💡 PISTA: "+questions[current].hint;
+        document.getElementById("hintBtn").disabled=true;
+    }
+
+    function checkAnswer(){
+        if(!selected||answered)return;
+        answered=true;
+        const q=questions[current];
+        const correctAnswer=selected===q.answer;
+        const feedback=document.getElementById("feedback");
+
+        document.querySelectorAll(".option").forEach(btn=>{
+            btn.disabled=true;
+            if(btn.textContent.endsWith(q.answer)){
+                btn.classList.add("selected");
+            }
+        });
+
+        if(correctAnswer){
+            const points=hintUsed?10:20;
+            xp+=points;
+            correct++;
+            feedback.className="feedback good";
+            feedback.innerHTML="✅ <strong>ACCESO CONCEDIDO</strong><br>"+
+                q.explanation+"<br><br>⭐ +"+points+" XP";
+        }else{
+            lives--;
+            feedback.className="feedback bad";
+            feedback.innerHTML="❌ <strong>ERROR DE CONSULTA</strong><br>"+
+                "Respuesta correcta: "+q.answer+".<br>"+q.explanation+
+                "<br><br>❤️ Has perdido una vida.";
+        }
+
+        document.getElementById("checkBtn").classList.add("hidden");
+        document.getElementById("nextBtn").classList.remove("hidden");
+        document.getElementById("nextBtn").textContent=
+            lives===0?"Ver resultado":"Siguiente misión →";
+        updateStats();
+    }
+
+    function nextQuestion(){
+        if(lives===0||current===questions.length-1){
+            finishGame();
+            return;
+        }
+        current++;
+        render();
+    }
+
+    function updateStats(){
+        document.getElementById("xp").textContent=xp+" XP";
+        document.getElementById("lives").textContent=
+            "❤️".repeat(lives)+"🖤".repeat(3-lives);
+        document.getElementById("level").textContent=
+            xp>=80?3:xp>=40?2:1;
+        const progress=(current/questions.length)*100;
+        document.getElementById("bar").style.width=progress+"%";
+        document.getElementById("percent").textContent=
+            Math.round(progress)+"% COMPLETADO";
+    }
+
+    function finishGame(){
+        document.getElementById("gamePanel").classList.add("hidden");
+        document.getElementById("endPanel").classList.remove("hidden");
+
+        let icon="💻",title="Sigue practicando",rank="Novato";
+        if(correct===5){icon="👑";title="¡SISTEMA HACKEADO!";rank="Leyenda SQL";}
+        else if(correct>=3){icon="🏆";title="¡Buen trabajo!";rank="Hacker experto";}
+        else if(correct>=1){icon="⚡";title="¡Misión superada parcialmente!";rank="Aprendiz";}
+
+        document.getElementById("endIcon").textContent=icon;
+        document.getElementById("endTitle").textContent=title;
+        document.getElementById("endText").textContent=
+            "Respondiste correctamente "+correct+" de 5 misiones. Tu rango es: "+rank+".";
+        document.getElementById("finalXP").textContent=xp+" XP";
+        document.getElementById("bar").style.width=
+            (current+1)/questions.length*100+"%";
+        document.getElementById("percent").textContent="PARTIDA FINALIZADA";
+    }
+
+    startGame();
+</script>
+</body>
+</html>
