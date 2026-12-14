@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BI Lab · Filtros, Agregación y KPIs</title>
+  <meta name="description" content="Aprende análisis de datos con diagramas interactivos y minijuegos.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M8 24V16M16 24V8M24 24V13' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== Barra de navegación ===== -->
+  <header class="topbar">
+    <a href="#inicio" class="logo">📊 BI Lab</a>
+    <nav>
+      <a href="#filtros">Filtros</a>
+      <a href="#agregacion">Agregación</a>
+      <a href="#kpis">KPIs</a>
+      <a href="#practica">Práctica</a>
+    </nav>
+    <button id="themeToggle" class="btn-icon" type="button" aria-label="Cambiar tema claro/oscuro">🌙</button>
+  </header>
+
+  <main>
+    <!-- ===== Portada con mapa conceptual ===== -->
+    <section id="inicio" class="hero">
+      <h1>De datos crudos a <span>decisiones</span></h1>
+      <p>Tres ideas clave de cualquier herramienta de BI. Toca los diagramas y luego ponte a prueba.</p>
+      <div class="pipeline">
+        <a class="node n1" href="#filtros"><b>🗂️ Datos</b><small>Todas las filas</small></a>
+        <span class="arrow" aria-hidden="true">➜</span>
+        <a class="node n2" href="#filtros"><b>🔍 Filtrar</b><small>Solo lo relevante</small></a>
+        <span class="arrow" aria-hidden="true">➜</span>
+        <a class="node n3" href="#agregacion"><b>🧮 Agregar</b><small>Muchas filas, un número</small></a>
+        <span class="arrow" aria-hidden="true">➜</span>
+        <a class="node n4" href="#kpis"><b>🎯 KPI</b><small>Número contra una meta</small></a>
+      </div>
+    </section>
+
+    <!-- ===== Tema 1: Filtros ===== -->
+    <section id="filtros" class="topic">
+      <article class="card">
+        <span class="tag">Tema 1</span>
+        <h2>Filtros</h2>
+        <p>Un filtro <strong>muestra solo las filas que cumplen una condición</strong>. No borra datos: solo cambia lo que estás analizando.</p>
+        <ul>
+          <li><b>Por categoría:</b> Categoría = "Tecnología"</li>
+          <li><b>Por rango:</b> Monto &gt; 500</li>
+          <li><b>Combinados (Y):</b> Región = "Norte" <em>y</em> Categoría = "Tecnología"</li>
+        </ul>
+      </article>
+
+      <figure class="card diagram">
+        <figcaption>Embudo de filtrado: activa los filtros</figcaption>
+        <div class="chips">
+          <button type="button" class="chip" data-demo="cat" aria-pressed="false">Categoría = Tecnología</button>
+          <button type="button" class="chip" data-demo="reg" aria-pressed="false">Región = Norte</button>
+        </div>
+        <div class="funnel">
+          <div class="stage" style="--w:100%">Tabla original · <b id="f0"></b> filas</div>
+          <div class="down">▼</div>
+          <div class="stage" id="stage1">Filtro de categoría · <b id="f1"></b> filas</div>
+          <div class="down">▼</div>
+          <div class="stage" id="stage2">Filtro de región · <b id="f2"></b> filas</div>
+        </div>
+        <div id="dots" class="dots" aria-label="Cada punto es una fila; los iluminados pasan los filtros"></div>
+        <p class="hint">Cada punto es una fila. Los iluminados son los que pasan.</p>
+      </figure>
+    </section>
+
+    <!-- ===== Tema 2: Agregación y calculadora ===== -->
+    <section id="agregacion" class="topic">
+      <article class="card">
+        <span class="tag">Tema 2</span>
+        <h2>Agregación y calculadora</h2>
+        <p>Una función de agregación <strong>resume muchas filas en un solo valor</strong>, normalmente por grupo.</p>
+        <ul>
+          <li><b>SUMA</b> total vendido · <b>PROMEDIO</b> valor típico</li>
+          <li><b>CONTAR</b> número de filas · <b>MÍN / MÁX</b> extremos</li>
+        </ul>
+        <p>La <strong>calculadora</strong> (o campo calculado) combina resultados. Ejemplo: <code>Margen % = (Ventas − Costos) ÷ Ventas × 100</code></p>
+      </article>
+
+      <figure class="card diagram">
+        <figcaption>Agrupar y resumir: elige una función</figcaption>
+        <div class="chips" id="aggButtons">
+          <button type="button" class="chip" data-agg="sum" aria-pressed="true">SUMA</button>
+          <button type="button" class="chip" data-agg="avg" aria-pressed="false">PROMEDIO</button>
+          <button type="button" class="chip" data-agg="count" aria-pressed="false">CONTAR</button>
+          <button type="button" class="chip" data-agg="min" aria-pressed="false">MÍN</button>
+          <button type="button" class="chip" data-agg="max" aria-pressed="false">MÁX</button>
+        </div>
+        <div class="root-node">Ventas agrupadas por categoría</div>
+        <div id="groupTree" class="tree"></div>
+      </figure>
+    </section>
+
+    <!-- ===== Tema 3: KPIs ===== -->
+    <section id="kpis" class="topic">
+      <article class="card">
+        <span class="tag">Tema 3</span>
+        <h2>Indicadores (KPIs)</h2>
+        <p>Un KPI es una métrica <strong>ligada a un objetivo</strong>. Responde: ¿vamos bien?</p>
+        <ul>
+          <li><b>Valor actual:</b> ventas del mes = $42 000</li>
+          <li><b>Meta:</b> $50 000 → <b>cumplimiento</b> = 42 000 ÷ 50 000 = 84 %</li>
+          <li><b>Semáforo (regla de ejemplo):</b> 🔴 menos de 70 % · 🟡 70 a 99 % · 🟢 100 % o más</li>
+        </ul>
+      </article>
+
+      <figure class="card diagram">
+        <figcaption>Tarjeta de indicador: mueve el valor actual</figcaption>
+        <svg class="gauge" viewBox="0 0 220 130" role="img" aria-labelledby="gaugeTitle">
+          <title id="gaugeTitle">Medidor de cumplimiento de la meta</title>
+          <path class="gauge-bg" d="M20 110 A90 90 0 0 1 200 110" pathLength="120"/>
+          <path id="gaugeFill" class="gauge-fill" d="M20 110 A90 90 0 0 1 200 110" pathLength="120"/>
+          <text id="gaugePct" x="110" y="90" class="gauge-pct">84%</text>
+          <text id="gaugeValue" x="110" y="112" class="gauge-sub"></text>
+          <text x="20" y="127" class="gauge-sub">0%</text>
+          <text x="200" y="127" class="gauge-sub">120%</text>
+        </svg>
+        <p id="kpiStatus" class="status" aria-live="polite"></p>
+        <label class="slider">Ventas actuales
+          <input id="kpiRange" type="range" min="0" max="60000" step="1000" value="42000">
+        </label>
+        <div class="formula">
+          <span>Valor actual</span><b>÷</b><span>Meta $50 000</span><b>=</b><span>% cumplimiento</span>
+        </div>
+      </figure>
+    </section>
+
+    <!-- ===== Práctica ===== -->
+    <section id="practica">
+      <h2 class="section-title">🎮 Zona de práctica</h2>
+
+      <!-- Juego 1 -->
+      <div class="card game">
+        <div class="game-head">
+          <div>
+            <h3>Juego 1 · Simulador de filtros y agregación</h3>
+            <p class="hint">Filtra, calcula y escribe tu respuesta. 10 puntos al primer intento, 5 después.</p>
+          </div>
+          <div class="score">Puntaje <b id="score1">0</b>/30</div>
+        </div>
+
+        <div class="challenge">
+          <span id="challengeStep" class="tag"></span>
+          <p id="challengeText"></p>
+          <form id="answerForm">
+            <input id="answerInput" type="text" inputmode="decimal" placeholder="Tu respuesta" autocomplete="off" aria-label="Tu respuesta">
+            <button id="checkBtn" class="btn" type="submit">Comprobar</button>
+            <button id="nextBtn" class="btn ghost" type="button" hidden>Siguiente ➜</button>
+          </form>
+          <p id="feedback1" class="feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="sim">
+          <div>
+            <div class="filters">
+              <label>Región <select id="fRegion"></select></label>
+              <label>Categoría <select id="fCategory"></select></label>
+              <label>Monto mínimo ($) <input id="fMin" type="number" min="0" step="100" placeholder="0"></label>
+              <button id="clearFilters" class="btn ghost" type="button">Limpiar</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Producto</th><th>Región</th><th>Categoría</th><th class="num">Monto</th></tr></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+            <p id="rowCount" class="hint"></p>
+          </div>
+
+          <aside class="calc" aria-label="Mini calculadora">
+            <output id="calcDisplay">0</output>
+            <p class="hint">Sobre las filas filtradas:</p>
+            <div class="calc-agg" id="calcAgg">
+              <button type="button" data-agg="sum">SUMA</button>
+              <button type="button" data-agg="avg">PROMEDIO</button>
+              <button type="button" data-agg="count">CONTAR</button>
+              <button type="button" data-agg="min">MÍN</button>
+              <button type="button" data-agg="max">MÁX</button>
+              <button type="button" id="useResult">Usar ⤴</button>
+            </div>
+            <div class="keypad" id="keypad"></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Juego 2 -->
+      <div class="card game">
+        <div class="game-head">
+          <div>
+            <h3>Juego 2 · Constructor de indicadores</h3>
+            <p class="hint">Arrastra (o toca) un KPI y una función a sus casillas. 1 punto por cada acierto.</p>
+          </div>
+          <div class="score">Puntaje <b id="score2">0</b>/<span id="max2"></span></div>
+        </div>
+
+        <div id="builder">
+          <div class="progress"><div id="progressBar"></div></div>
+          <p id="scenario" class="scenario"></p>
+          <div class="slots">
+            <div class="slot" data-type="kpi" tabindex="0"></div>
+            <span class="arrow" aria-hidden="true">+</span>
+            <div class="slot" data-type="fn" tabindex="0"></div>
+          </div>
+          <h4>Indicadores</h4>
+          <div id="kpiBank" class="bank"></div>
+          <h4>Funciones</h4>
+          <div id="fnBank" class="bank"></div>
+          <p id="feedback2" class="feedback" aria-live="polite"></p>
+          <button id="validateBtn" class="btn" type="button">Validar</button>
+          <button id="nextScenario" class="btn ghost" type="button" hidden>Siguiente ➜</button>
+        </div>
+
+        <div id="finalBoard" class="final" hidden>
+          <p class="final-score" id="finalScore"></p>
+          <p id="finalMessage"></p>
+          <button id="restart2" class="btn" type="button">Jugar de nuevo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>BI Lab · Datos de ejemplo ficticios con fines educativos</footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
