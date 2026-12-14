@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL desde cero: consultas y filtros</title>
+<style>
+:root{--bg:#0f1226;--card:#191d3a;--card2:#222750;--txt:#eef0ff;--mut:#a9aed6;--a:#7c6cff;--b:#22d3ee;--ok:#34d399;--no:#fb7185;--y:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,Segoe UI,Roboto,sans-serif}
+header{text-align:center;padding:56px 16px 36px;background:linear-gradient(135deg,#3b2a9e,#0e7490)}
+header h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.15}
+header p{opacity:.9;margin-top:8px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#0f1226ee;border-bottom:1px solid #ffffff18}
+nav a{color:var(--txt);text-decoration:none;white-space:nowrap;background:var(--card2);padding:5px 13px;border-radius:99px;font-size:.85rem}
+nav a:hover{background:var(--a)}
+main{max-width:920px;margin:auto;padding:16px}
+section{background:var(--card);border-radius:18px;padding:22px;margin:22px 0;border:1px solid #ffffff14;scroll-margin-top:64px}
+h2{font-size:1.45rem;margin-bottom:8px}
+h2 span{display:inline-block;background:var(--a);border-radius:10px;padding:0 10px;margin-right:8px;font-size:1.05rem}
+h3{font-size:1.08rem;margin:16px 0 6px;color:var(--b)}
+p{margin:8px 0}
+code{background:#00000055;padding:1px 6px;border-radius:5px;color:var(--b)}
+pre{background:#080a18;border-left:4px solid var(--a);border-radius:10px;padding:14px;overflow-x:auto;margin:10px 0;font:14px/1.55 Consolas,monospace}
+.k{color:#c4b5fd;font-weight:700}.s{color:var(--y)}
+.tip{background:#fbbf2418;border:1px solid #fbbf2455;border-radius:10px;padding:10px 14px;margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:16px 0}
+.box{background:var(--card2);border:2px solid var(--a);border-radius:12px;padding:8px 14px;text-align:center;font-weight:600}
+.box small{display:block;font-weight:400;color:var(--mut);font-size:.75rem}
+.box.g{border-color:var(--ok)}.box.r{border-color:var(--no)}.box.y{border-color:var(--y)}
+.arr{color:var(--b);font-size:1.4rem}
+svg{display:block;margin:12px auto;max-width:100%;height:auto}
+svg text{fill:var(--txt);font:14px system-ui,sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:8px 0}
+th,td{padding:6px 10px;border-bottom:1px solid #ffffff18;text-align:left;white-space:nowrap}
+th{background:var(--card2)}
+tr.hit{background:#34d39926}tr.miss{opacity:.3}
+.null{color:var(--no);font-style:italic}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--card2);color:var(--txt);font:inherit;font-size:.9rem}
+button:hover{filter:brightness(1.3)}
+button.on{background:var(--a)}
+button:disabled{cursor:default;filter:none}
+button.ok{background:#047857}button.no{background:#be123c}button.sel{outline:3px solid var(--y)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.grid2 button{text-align:left}
+.game{background:#00000030;border-radius:14px;padding:16px;margin:16px 0}
+.msg{font-weight:700;min-height:1.6em;margin-top:8px}
+.score{position:fixed;right:12px;bottom:12px;background:var(--y);color:#111;font-weight:800;border-radius:99px;padding:8px 16px;z-index:9}
+footer{text-align:center;color:var(--mut);padding:24px 16px 70px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗃️ SQL desde cero</h1>
+  <p>Consultar, filtrar, ordenar y resumir datos, con diagramas y juegos.</p>
+</header>
+<nav>
+  <a href="#tabla">Tabla</a><a href="#where">WHERE</a><a href="#and">AND</a><a href="#in">IN</a><a href="#like">LIKE</a><a href="#null">IS NULL</a><a href="#order">ORDER BY</a><a href="#limit">LIMIT</a><a href="#agg">Agregación</a><a href="#as">AS</a><a href="#having">HAVING</a><a href="#juegos">🎮 Juegos</a>
+</nav>
+<main>
+
+<section id="tabla">
+  <h2><span>0</span>Nuestra tabla de práctica</h2>
+  <p>Todos los ejemplos usan la tabla <code>estudiantes</code>. <code>NULL</code> significa que el dato no existe.</p>
+  <div class="scroll" id="tBase"></div>
+  <h3>Anatomía de una consulta</h3>
+  <div class="flow">
+    <div class="box">SELECT<small>qué columnas</small></div><b class="arr">→</b>
+    <div class="box">FROM<small>de qué tabla</small></div><b class="arr">→</b>
+    <div class="box g">WHERE<small>qué filas</small></div><b class="arr">→</b>
+    <div class="box y">ORDER BY<small>en qué orden</small></div><b class="arr">→</b>
+    <div class="box r">LIMIT<small>cuántas</small></div>
+  </div>
+</section>
+
+<section id="where">
+  <h2><span>1</span>WHERE: filtrar filas</h2>
+  <p><code>WHERE</code> es un colador: solo pasan las filas que cumplen la condición.</p>
+  <svg viewBox="0 0 520 190" width="520" role="img" aria-label="Embudo de WHERE">
+    <text x="260" y="20" text-anchor="middle">Todas las filas</text>
+    <g fill="#a9aed6"><circle cx="190" cy="40" r="9"/><circle cx="225" cy="40" r="9" fill="#34d399"/><circle cx="260" cy="40" r="9"/><circle cx="295" cy="40" r="9" fill="#34d399"/><circle cx="330" cy="40" r="9"/></g>
+    <path d="M150 60H370L290 125H230Z" fill="#7c6cff"/>
+    <text x="260" y="95" text-anchor="middle">WHERE nota &gt;= 8</text>
+    <g fill="#34d399"><circle cx="243" cy="145" r="9"/><circle cx="277" cy="145" r="9"/></g>
+    <text x="260" y="180" text-anchor="middle">Solo las que cumplen</text>
+  </svg>
+<pre><span class="k">SELECT</span> nombre, nota
+<span class="k">FROM</span> estudiantes
+<span class="k">WHERE</span> nota &gt;= 8;</pre>
+  <p>Operadores: <code>=</code> <code>&lt;&gt;</code> <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>. Los textos van entre comillas simples: <code>ciudad = 'Cuenca'</code>.</p>
+  <h3>Pruébalo 👇</h3>
+  <div class="demo" data-demo="where"></div>
+</section>
+
+<section id="and">
+  <h2><span>2</span>AND: todas las condiciones a la vez</h2>
+  <p>Con <code>AND</code> la fila pasa solo si <b>cumple todo</b>. Es la intersección.</p>
+  <svg viewBox="0 0 460 200" width="460" role="img" aria-label="Diagrama de Venn de AND">
+    <circle cx="180" cy="100" r="90" fill="#7c6cff66"/><circle cx="280" cy="100" r="90" fill="#22d3ee55"/>
+    <text x="130" y="105" text-anchor="middle">Cuenca</text><text x="330" y="105" text-anchor="middle">nota ≥ 8</text>
+    <text x="230" y="95" text-anchor="middle" style="font-weight:800">AND</text><text x="230" y="115" text-anchor="middle">ambas</text>
+  </svg>
+<pre><span class="k">SELECT</span> * <span class="k">FROM</span> estudiantes
+<span class="k">WHERE</span> ciudad = <span class="s">'Cuenca'</span> <span class="k">AND</span> nota &gt;= 8;</pre>
+  <div class="tip">💡 <code>OR</code> es distinto: basta con cumplir <b>una</b>. Si mezclas <code>AND</code> y <code>OR</code>, usa paréntesis.</div>
+  <div class="demo" data-demo="and"></div>
+</section>
+
+<section id="in">
+  <h2><span>3</span>IN: está en la lista</h2>
+  <p><code>IN</code> evita escribir muchos <code>OR</code>.</p>
+  <div class="flow">
+    <div class="box">ciudad</div><b class="arr">→ ¿está en →</b>
+    <div class="box g">'Quito' · 'Loja'</div><b class="arr">?</b>
+  </div>
+<pre><span class="k">SELECT</span> * <span class="k">FROM</span> estudiantes
+<span class="k">WHERE</span> ciudad <span class="k">IN</span> (<span class="s">'Quito'</span>, <span class="s">'Loja'</span>);
+
+<span class="s">-- es lo mismo que:</span>
+<span class="k">WHERE</span> ciudad = <span class="s">'Quito'</span> <span class="k">OR</span> ciudad = <span class="s">'Loja'</span>;</pre>
+  <div class="demo" data-demo="in"></div>
+</section>
+
+<section id="like">
+  <h2><span>4</span>LIKE: buscar patrones de texto</h2>
+  <div class="flow">
+    <div class="box">%<small>cualquier cantidad de letras (incluso ninguna)</small></div>
+    <div class="box y">_<small>exactamente una letra</small></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Patrón</th><th>Significa</th><th>Ejemplo</th></tr>
+    <tr><td><code>'A%'</code></td><td>empieza con A</td><td>Ana, Andrés</td></tr>
+    <tr><td><code>'%a'</code></td><td>termina en a</td><td>Ana, María</td></tr>
+    <tr><td><code>'%ar%'</code></td><td>contiene "ar"</td><td>María, Carlos</td></tr>
+    <tr><td><code>'_u%'</code></td><td>la segunda letra es u</td><td>Luis</td></tr>
+  </table></div>
+<pre><span class="k">SELECT</span> * <span class="k">FROM</span> estudiantes
+<span class="k">WHERE</span> nombre <span class="k">LIKE</span> <span class="s">'A%'</span>;</pre>
+  <div class="tip">💡 Que distinga mayúsculas depende del motor: PostgreSQL sí (usa <code>ILIKE</code> para ignorarlas); MySQL normalmente no.</div>
+  <div class="demo" data-demo="like"></div>
+</section>
+
+<section id="null">
+  <h2><span>5</span>IS NULL: datos vacíos</h2>
+  <p><code>NULL</code> no es cero ni texto vacío: es un dato desconocido.</p>
+  <div class="flow">
+    <div class="box r">correo = NULL ❌<small>nunca devuelve filas</small></div>
+    <div class="box g">correo IS NULL ✅<small>forma correcta</small></div>
+  </div>
+<pre><span class="k">SELECT</span> * <span class="k">FROM</span> estudiantes <span class="k">WHERE</span> correo <span class="k">IS NULL</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> estudiantes <span class="k">WHERE</span> correo <span class="k">IS NOT NULL</span>;</pre>
+  <div class="demo" data-demo="null"></div>
+</section>
+
+<section id="order">
+  <h2><span>6</span>ORDER BY: ordenar resultados</h2>
+  <div class="flow">
+    <div class="box g">ASC ⬆️<small>1→9 · A→Z (por defecto)</small></div>
+    <div class="box y">DESC ⬇️<small>9→1 · Z→A</small></div>
+  </div>
+<pre><span class="k">SELECT</span> nombre, nota <span class="k">FROM</span> estudiantes
+<span class="k">ORDER BY</span> nota <span class="k">DESC</span>, nombre <span class="k">ASC</span>;</pre>
+  <p>Si dos tienen la misma nota, se desempata por nombre.</p>
+  <div class="demo" data-demo="order"></div>
+</section>
+
+<section id="limit">
+  <h2><span>7</span>LIMIT: cuántas filas mostrar</h2>
+  <div class="flow">
+    <div class="box">8 filas</div><b class="arr">→</b><div class="box y">ORDER BY nota DESC</div><b class="arr">→</b><div class="box r">LIMIT 3</div><b class="arr">→</b><div class="box g">🥇🥈🥉</div>
+  </div>
+<pre><span class="k">SELECT</span> nombre, nota <span class="k">FROM</span> estudiantes
+<span class="k">ORDER BY</span> nota <span class="k">DESC</span>
+<span class="k">LIMIT</span> 3;</pre>
+  <div class="tip">💡 Funciona en MySQL, PostgreSQL y SQLite. En SQL Server se usa <code>SELECT TOP 3 ...</code></div>
+  <div class="demo" data-demo="limit"></div>
+</section>
+
+<section id="agg">
+  <h2><span>8</span>Funciones de agregación</h2>
+  <p>Toman <b>muchas filas</b> y devuelven <b>un solo valor</b>.</p>
+  <div class="flow">
+    <div class="box">9 · 7 · 8<small>muchos valores</small></div><b class="arr">→</b><div class="box y">⚙️ AVG</div><b class="arr">→</b><div class="box g">8<small>un resultado</small></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Función</th><th>Hace</th><th>Ejemplo</th><th>Resultado</th></tr>
+    <tr><td><code>COUNT(*)</code></td><td>cuenta filas</td><td>estudiantes</td><td id="r1"></td></tr>
+    <tr><td><code>COUNT(correo)</code></td><td>cuenta valores no NULL</td><td>con correo</td><td id="r2"></td></tr>
+    <tr><td><code>SUM(edad)</code></td><td>suma</td><td>edades</td><td id="r3"></td></tr>
+    <tr><td><code>AVG(nota)</code></td><td>promedio (ignora NULL)</td><td>notas</td><td id="r4"></td></tr>
+    <tr><td><code>MAX(nota)</code></td><td>el mayor</td><td>mejor nota</td><td id="r5"></td></tr>
+    <tr><td><code>MIN(nota)</code></td><td>el menor</td><td>nota más baja</td><td id="r6"></td></tr>
+  </table></div>
+<pre><span class="k">SELECT</span> <span class="k">COUNT</span>(*), <span class="k">AVG</span>(nota), <span class="k">MAX</span>(nota)
+<span class="k">FROM</span> estudiantes;</pre>
+</section>
+
+<section id="as">
+  <h2><span>9</span>AS: poner un alias</h2>
+  <p><code>AS</code> cambia el nombre que se ve en el resultado. La tabla original no se modifica.</p>
+  <div class="flow">
+    <div class="box r">COUNT(*)<small>nombre poco claro</small></div><b class="arr">— AS total →</b><div class="box g">total<small>se entiende</small></div>
+  </div>
+<pre><span class="k">SELECT</span> <span class="k">COUNT</span>(*) <span class="k">AS</span> total,
+       <span class="k">AVG</span>(nota) <span class="k">AS</span> promedio
+<span class="k">FROM</span> estudiantes;</pre>
+  <div class="scroll" id="tAs"></div>
+</section>
+
+<section id="having">
+  <h2><span>10</span>GROUP BY y HAVING: filtrar grupos</h2>
+  <p><code>GROUP BY</code> arma grupos y <code>HAVING</code> filtra esos grupos.</p>
+  <div class="flow">
+    <div class="box">FROM</div><b class="arr">→</b><div class="box g">WHERE<small>filtra filas</small></div><b class="arr">→</b><div class="box">GROUP BY<small>agrupa</small></div><b class="arr">→</b><div class="box y">HAVING<small>filtra grupos</small></div><b class="arr">→</b><div class="box">SELECT</div><b class="arr">→</b><div class="box">ORDER BY</div><b class="arr">→</b><div class="box r">LIMIT</div>
+  </div>
+  <p style="text-align:center"><small>☝️ Este es el orden lógico en que la base de datos procesa la consulta.</small></p>
+<pre><span class="k">SELECT</span> ciudad, <span class="k">COUNT</span>(*) <span class="k">AS</span> total
+<span class="k">FROM</span> estudiantes
+<span class="k">GROUP BY</span> ciudad
+<span class="k">HAVING</span> <span class="k">COUNT</span>(*) &gt;= 2;</pre>
+  <div class="demo" data-demo="having"></div>
+</section>
+
+<section id="juegos">
+  <h2>🎮 Zona de evaluación</h2>
+  <p>Cada acierto suma puntos. ¡Intenta llegar al máximo!</p>
+
+  <div class="game">
+    <h3>Juego 1: Quiz relámpago ⚡</h3>
+    <div id="quiz"></div>
+  </div>
+  <div class="game">
+    <h3>Juego 2: Detective de filas 🕵️</h3>
+    <p>Toca las filas que devolvería la consulta y presiona "Revisar".</p>
+    <div id="detective"></div>
+  </div>
+  <div class="game">
+    <h3>Juego 3: Arma la consulta 🧩</h3>
+    <p id="buildGoal"></p>
+    <div id="build"></div>
+  </div>
+  <div class="game">
+    <h3>Juego 4: Parejas 🔗</h3>
+    <p>Toca una palabra y luego su significado.</p>
+    <div id="pairs"></div>
+  </div>
+  <div class="game" style="text-align:center">
+    <div class="msg" id="final"></div>
+    <button onclick="resetGames()">🔄 Jugar de nuevo</button>
+  </div>
+</section>
+</main>
+<div class="score" id="score"></div>
+<footer>Hecho para aprender SQL practicando 💜</footer>
+
+<script>
+const D=[
+ ['Ana','Software','Cuenca',19,9,'ana@mail.com'],
+ ['Luis','Diseño','Quito',22,7,null],
+ ['María','Software','Cuenca',20,8,'maria@mail.com'],
+ ['Carlos','Redes','Loja',25,6,'carlos@mail.com'],
+ ['Andrés','Software','Quito',21,10,null],
+ ['Sofía','Diseño','Cuenca',18,8,'sofia@mail.com'],
+ ['Pedro','Redes','Cuenca',23,5,'pedro@mail.com'],
+ ['Elena','Software','Guayaquil',24,null,'elena@mail.com']
+].map(([nombre,carrera,ciudad,edad,nota,correo])=>({nombre,carrera,ciudad,edad,nota,correo}));
+const COLS=Object.keys(D[0]);
+const $=id=>document.getElementById(id);
+const cell=v=>v===null?'<span class="null">NULL</span>':v;
+function table(rows,cols=COLS,cls){
+  return '<table><tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>'+
+  rows.map((r,i)=>`<tr class="${cls?cls(r,i):''}">`+cols.map(c=>`<td>${cell(r[c])}</td>`).join('')+'</tr>').join('')+'</table>';
+}
+$('tBase').innerHTML=table(D);
+
+// Demos: filtro
+const F=f=>()=>table(D,COLS,r=>f(r)?'hit':'miss');
+const sorted=(f)=>[...D].sort(f);
+const byNota=(a,b)=>(b.nota??-1)-(a.nota??-1)||a.nombre.localeCompare(b.nombre);
+const byName=(a,b)=>a.nombre.localeCompare(b.nombre);
+const group=(min)=>{const g={};D.forEach(r=>g[r.ciudad]=(g[r.ciudad]||0)+1);
+  const rows=Object.entries(g).map(([ciudad,total])=>({ciudad,total}));
+  return table(rows,['ciudad','total'],r=>r.total>=min?'hit':'miss')};
+const demos={
+ where:[['nota >= 8',F(r=>r.nota!==null&&r.nota>=8)],['edad < 21',F(r=>r.edad<21)],["carrera = 'Software'",F(r=>r.carrera==='Software')]],
+ and:[["Cuenca AND nota >= 8",F(r=>r.ciudad==='Cuenca'&&r.nota>=8)],["Software AND edad > 20",F(r=>r.carrera==='Software'&&r.edad>20)],["Cuenca OR nota >= 8",F(r=>r.ciudad==='Cuenca'||r.nota>=8)]],
+ in:[["IN ('Quito','Loja')",F(r=>['Quito','Loja'].includes(r.ciudad))],["NOT IN ('Cuenca')",F(r=>r.ciudad!=='Cuenca')]],
+ like:[["'A%'",F(r=>r.nombre.startsWith('A'))],["'%a'",F(r=>r.nombre.endsWith('a'))],["'%ar%'",F(r=>r.nombre.includes('ar'))],["'_u%'",F(r=>r.nombre[1]==='u')]],
+ null:[["correo IS NULL",F(r=>r.correo===null)],["correo IS NOT NULL",F(r=>r.correo!==null)],["nota IS NULL",F(r=>r.nota===null)]],
+ order:[["nota DESC, nombre",()=>table(sorted(byNota),['nombre','nota'])],["nombre ASC",()=>table(sorted(byName),['nombre','nota'])],["edad ASC",()=>table(sorted((a,b)=>a.edad-b.edad),['nombre','edad'])]],
+ limit:[1,3,5].map(n=>['LIMIT '+n,()=>table(sorted(byNota).slice(0,n),['nombre','nota'])]),
+ having:[1,2,4].map(n=>['HAVING COUNT(*) >= '+n,()=>group(n)])
+};
+document.querySelectorAll('.demo').forEach(el=>{
+  const list=demos[el.dataset.demo];
+  el.innerHTML='<div class="btns">'+list.map(x=>`<button>${x[0].replace(/</g,'&lt;')}</button>`).join('')+'</div><div class="scroll"></div>';
+  const bs=el.querySelectorAll('button'),out=el.querySelector('.scroll');
+  const show=i=>{bs.forEach((b,j)=>b.classList.toggle('on',i===j));out.innerHTML=list[i][1]()};
+  bs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+});
+
+// Agregaciones calculadas desde la tabla
+const notas=D.map(r=>r.nota).filter(n=>n!==null), avg=(notas.reduce((a,b)=>a+b,0)/notas.length).toFixed(2);
+[D.length,D.filter(r=>r.correo!==null).length,D.reduce((a,r)=>a+r.edad,0),avg,Math.max(...notas),Math.min(...notas)]
+ .forEach((v,i)=>$('r'+(i+1)).innerHTML='<b>'+v+'</b>');
+$('tAs').innerHTML=table([{total:D.length,promedio:avg}],['total','promedio']);
+
+// ---------- Juegos ----------
+let pts=0,max=0;
+function score(n){pts+=n;$('score').textContent=`⭐ ${pts} / ${max}`;
+  $('final').textContent=pts===max?'🏆 ¡Perfecto! Dominas estas consultas.':''}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/</g,'&lt;');
+
+// 1. Quiz: la primera opción es la correcta, luego se mezclan
+const Q=[
+ ['¿Qué cláusula filtra filas antes de agrupar?',['WHERE','HAVING','ORDER BY'],'WHERE filtra filas; HAVING filtra grupos.'],
+ ['¿Cómo buscas nombres que terminan en "o"?',["LIKE '%o'","LIKE 'o%'","LIKE '_o'"],'El % va antes: cualquier texto y al final una o.'],
+ ['¿Cómo encuentras correos vacíos (NULL)?',['correo IS NULL','correo = NULL',"correo = ''"],'NULL se compara con IS NULL.'],
+ ['¿Qué devuelve COUNT(correo)?',['Los correos que no son NULL','Todas las filas','La suma de correos'],'COUNT(columna) ignora los NULL.'],
+ ['¿Cómo ordenas de mayor a menor?',['ORDER BY nota DESC','ORDER BY nota ASC','ORDER BY nota'],'DESC es descendente.'],
+ ['¿Qué función calcula el promedio?',['AVG','SUM','COUNT'],'AVG viene de "average".']
+];
+function quiz(){
+  $('quiz').innerHTML='';
+  Q.forEach(([q,ops,why],n)=>{
+    const d=document.createElement('div');d.innerHTML=`<p><b>${n+1}. ${q}</b></p><div class="btns"></div><div class="msg"></div>`;
+    const box=d.querySelector('.btns'),msg=d.querySelector('.msg');
+    shuffle(ops).forEach(o=>{const b=document.createElement('button');b.textContent=o;
+      b.onclick=()=>{const good=o===ops[0];b.classList.add(good?'ok':'no');
+        box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===ops[0])x.classList.add('ok')});
+        msg.textContent=(good?'✅ ':'❌ ')+why;if(good)score(1)};
+      box.appendChild(b)});
+    $('quiz').appendChild(d);
+  });
+}
+
+// 2. Detective
+const CASES=[
+ ["WHERE ciudad = 'Cuenca' AND edad < 20",r=>r.ciudad==='Cuenca'&&r.edad<20],
+ ["WHERE carrera IN ('Redes', 'Diseño')",r=>['Redes','Diseño'].includes(r.carrera)],
+ ["WHERE nombre LIKE '%o'",r=>r.nombre.endsWith('o')],
+ ["WHERE correo IS NULL",r=>r.correo===null]
+];
+function detective(k){
+  if(k===CASES.length){$('detective').innerHTML='<div class="msg">🎉 ¡Casos resueltos!</div>';return}
+  const [sql,f]=CASES[k],sel=new Set();
+  $('detective').innerHTML=`<pre>SELECT * FROM estudiantes\n${esc(sql)};</pre><div class="scroll">${table(D)}</div><div class="btns"><button id="chk">Revisar</button></div><div class="msg" id="dm"></div>`;
+  const rows=[...$('detective').querySelectorAll('tr')].slice(1);
+  rows.forEach((tr,i)=>{tr.style.cursor='pointer';tr.tabIndex=0;
+    tr.onclick=()=>{if($('chk').dataset.done)return;sel.has(i)?sel.delete(i):sel.add(i);tr.style.outline=sel.has(i)?'2px solid var(--y)':''};
+    tr.onkeydown=e=>{if(e.key==='Enter')tr.click()}});
+  $('chk').onclick=()=>{const b=$('chk');
+    if(b.dataset.done){detective(k+1);return}
+    const good=D.every((r,i)=>f(r)===sel.has(i));
+    rows.forEach((tr,i)=>tr.className=f(D[i])?'hit':'miss');
+    $('dm').textContent=good?'✅ ¡Exacto!':'❌ Las filas en verde eran las correctas.';
+    if(good)score(1);b.dataset.done=1;b.textContent='Siguiente →'};
+}
+
+// 3. Armar la consulta
+const BUILD=[
+ ['Muestra los 3 estudiantes de Cuenca con mejor nota.',['SELECT nombre, nota','FROM estudiantes',"WHERE ciudad = 'Cuenca'",'ORDER BY nota DESC','LIMIT 3']],
+ ['Muestra las carreras con 2 o más estudiantes mayores de 19.',['SELECT carrera, COUNT(*) AS total','FROM estudiantes','WHERE edad > 19','GROUP BY carrera','HAVING COUNT(*) >= 2']]
+];
+function build(k){
+  if(k===BUILD.length){$('buildGoal').textContent='';$('build').innerHTML='<div class="msg">🎉 ¡Consultas armadas!</div>';return}
+  const [goal,sol]=BUILD[k];let ans=[],failed=false;
+  $('buildGoal').textContent='🎯 '+goal+' Toca los bloques en orden.';
+  $('build').innerHTML='<pre id="out"> </pre><div class="btns" id="blocks"></div><div class="msg" id="bm"></div>';
+  shuffle(sol).forEach(p=>{const b=document.createElement('button');b.textContent=p;
+    b.onclick=()=>{
+      if(p!==sol[ans.length]){failed=true;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),600);$('bm').textContent='🤔 Ese todavía no va.';return}
+      ans.push(p);b.disabled=true;b.classList.add('ok');$('out').textContent=ans.join('\n');$('bm').textContent='';
+      if(ans.length===sol.length){if(!failed)score(1);
+        $('bm').textContent=failed?'✅ Completa (sin punto por los intentos fallidos).':'✅ ¡Perfecta a la primera! +1';
+        const n=document.createElement('button');n.textContent='Siguiente →';n.onclick=()=>build(k+1);$('blocks').appendChild(n)}
+    };
+    $('blocks').appendChild(b)});
+}
+
+// 4. Parejas
+const P=[['WHERE','Filtra filas'],['HAVING','Filtra grupos'],['ORDER BY','Ordena el resultado'],['LIMIT','Recorta la cantidad de filas'],['AS','Pone un alias'],['SUM','Suma valores'],['MIN','Halla el menor'],['IN','Busca dentro de una lista']];
+function pairs(){
+  let pick=null,miss=new Set();
+  $('pairs').innerHTML='<div class="grid2"><div class="btns" id="L"></div><div class="btns" id="R"></div></div><div class="msg" id="pm"></div>';
+  shuffle(P).forEach(([w])=>{const b=document.createElement('button');b.textContent=w;
+    b.onclick=()=>{document.querySelectorAll('#L button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pick=b};$('L').appendChild(b)});
+  shuffle(P).forEach(([w,m])=>{const b=document.createElement('button');b.textContent=m;
+    b.onclick=()=>{if(!pick){$('pm').textContent='Primero toca una palabra 👈';return}
+      if(pick.textContent===w){if(!miss.has(w))score(1);[pick,b].forEach(x=>{x.disabled=true;x.classList.remove('sel');x.classList.add('ok')});pick=null;$('pm').textContent='✅ ¡Pareja!'}
+      else{miss.add(pick.textContent);$('pm').textContent='❌ Prueba otra vez'}};$('R').appendChild(b)});
+}
+function resetGames(){pts=0;max=Q.length+CASES.length+BUILD.length+P.length;score(0);quiz();detective(0);build(0);pairs()}
+resetGames();
+</script>
+</body>
+</html>
