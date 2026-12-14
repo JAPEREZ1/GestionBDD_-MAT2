@@ -66,6 +66,13 @@ svg text{fill:var(--tx);font:600 14px system-ui,sans-serif}
 .fb.bad{border-left:4px solid var(--c)}
 .score{display:flex;justify-content:space-between;color:var(--mu);font-size:14px}
 .big{font-size:44px;font-weight:800;color:var(--a)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pairs>div{display:grid;gap:8px;align-content:start}
+.pair{width:100%;text-align:left;font-size:14px}
+.pairs>div:first-child .pair{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--a);font-weight:700}
+.pair.sel{border-color:var(--a);background:var(--s2);box-shadow:inset 0 0 0 2px var(--a)}
+.pair.ok{background:#12402f;border-color:var(--b);opacity:.75;cursor:default}
+@media (max-width:480px){.pair{font-size:13px;padding:7px 9px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -168,8 +175,8 @@ svg text{fill:var(--tx);font:600 14px system-ui,sans-serif}
 </section>
 
 <section id="juego">
-  <h2>Reto rápido</h2>
-  <p class="tag">10 preguntas. Pista al instante.</p>
+  <h2>Une la palabra con su significado</h2>
+  <p class="tag">Toca una palabra y luego su significado. Pista al instante.</p>
   <div class="card quiz">
     <div class="score"><span id="qn"></span><span id="sc"></span></div>
     <div class="bar"><div id="pb"></div></div>
@@ -241,42 +248,39 @@ function r6(all){$('#u1').classList.toggle('act',!all);$('#u2').classList.toggle
  $('#squ').innerHTML=hl('SELECT nombre FROM club_robotica\n'+(all?'UNION ALL':'UNION')+'\nSELECT nombre FROM club_teatro;')}
 $('#u1').onclick=()=>r6(false);$('#u2').onclick=()=>r6(true);r6(false);
 
-/* Juego */
-const Q=[
- {q:"Quieres solo las filas con nota mayor a 7, antes de agrupar.",o:["WHERE nota > 7","HAVING nota > 7","ORDER BY nota","COUNT(nota)"],a:0,k:"WHERE",h:"WHERE filtra filas, antes de agrupar."},
- {q:"Quieres solo los cursos cuyo promedio sea mayor a 7.",c:"GROUP BY curso\n___ AVG(nota) > 7",o:["WHERE","HAVING","ASC","UNION"],a:1,k:"HAVING",h:"HAVING filtra grupos, después de GROUP BY."},
- {q:"¿Cómo cuentas cuántos alumnos hay?",o:["SUM(*)","AVG(*)","COUNT(*)","MAX(*)"],a:2,k:"COUNT",h:"COUNT cuenta filas."},
- {q:"¿Qué función da la nota promedio?",o:["AVG(nota)","SUM(nota)","MIN(nota)","COUNT(nota)"],a:0,k:"AVG",h:"AVG = average = promedio."},
- {q:"Ordena las notas de mayor a menor.",o:["ORDER BY nota ASC","ORDER BY nota DESC","GROUP BY nota","WHERE nota DESC"],a:1,k:"DESC",h:"DESC baja de mayor a menor. ASC sube."},
- {q:"Quieres la cantidad de alumnos por curso.",c:"SELECT curso, COUNT(*)\nFROM alumnos\n___ curso;",o:["ORDER BY","WHERE","GROUP BY","UNION"],a:2,k:"GROUP BY",h:"GROUP BY crea un grupo por cada valor igual."},
- {q:"Solo las filas que coinciden en las dos tablas.",o:["LEFT JOIN","RIGHT JOIN","UNION","INNER JOIN"],a:3,k:"INNER JOIN",h:"INNER = solo la intersección."},
- {q:"Todos los alumnos, aunque no tengan curso (curso → NULL).",o:["LEFT JOIN","INNER JOIN","UNION ALL","HAVING"],a:0,k:"LEFT JOIN",h:"LEFT conserva todo lo de la tabla izquierda."},
- {q:"Juntar dos listas de nombres sin repetidos.",o:["UNION ALL","UNION","INNER JOIN","GROUP BY"],a:1,k:"UNION",h:"UNION elimina duplicados."},
- {q:"Juntar dos listas y conservar todos los repetidos.",o:["UNION","LEFT JOIN","UNION ALL","DISTINCT"],a:2,k:"UNION ALL",h:"ALL = todo, también los duplicados."}
-];
-let order,i,score,done;
+/* Juego: unir palabra y significado */
 const sh=a=>{a=[...a];for(let n=a.length-1;n>0;n--){const j=Math.random()*(n+1)|0;[a[n],a[j]]=[a[j],a[n]]}return a};
-function start(){order=sh(Q);i=0;score=0;show()}
-function show(){
- $('#pb').style.width=(i/Q.length*100)+'%';$('#sc').textContent='Puntaje: '+score;
- if(i>=Q.length){$('#qn').textContent='Fin';
-  const m=score>=9?'Nivel experto en SQL.':score>=6?'Vas muy bien. Repasa las pistas.':'Repasa las tarjetas y vuelve a intentar.';
-  $('#qbox').innerHTML='<div style="text-align:center;padding:10px 0"><div class="big">'+score+' / '+Q.length+'</div><p>'+m+'</p><p style="margin-top:14px"><button class="act" id="again">Jugar de nuevo</button></p></div>';
+const P=[
+ {w:"WHERE",m:"Filtra filas antes de agrupar",k:"filas",h:"WHERE actúa sobre cada fila."},
+ {w:"HAVING",m:"Filtra grupos ya agrupados",k:"grupos",h:"HAVING va después de GROUP BY."},
+ {w:"COUNT(*)",m:"Cuenta cuántas filas hay",k:"cuenta",h:"COUNT devuelve un número de filas."},
+ {w:"AVG",m:"Calcula el promedio",k:"promedio",h:"AVG = average."},
+ {w:"ORDER BY",m:"Ordena el resultado",k:"ordena",h:"Usa ASC o DESC."},
+ {w:"GROUP BY",m:"Junta filas iguales en grupos",k:"grupos",h:"Un grupo por cada valor igual."},
+ {w:"INNER JOIN",m:"Solo coincidencias en ambas tablas",k:"coincidencias",h:"Solo la intersección."},
+ {w:"LEFT JOIN",m:"Todo lo de la izquierda, aunque no coincida",k:"izquierda",h:"Lo sin pareja sale como NULL."},
+ {w:"UNION",m:"Apila resultados sin repetidos",k:"sin repetidos",h:"Quita duplicados."},
+ {w:"UNION ALL",m:"Apila resultados con repetidos",k:"con repetidos",h:"ALL = todo, también duplicados."}
+];
+let rnd,lo,mo,sel,done,err;
+function start(){rnd=sh(P).slice(0,8);const idx=rnd.map((_,n)=>n);lo=sh(idx);mo=sh(idx);sel=null;done=new Set();err=0;draw()}
+function draw(msg,cls){
+ $('#pb').style.width=(done.size/rnd.length*100)+'%';
+ $('#qn').textContent='Unidas: '+done.size+' de '+rnd.length;$('#sc').textContent='Errores: '+err;
+ if(done.size===rnd.length){
+  const m=err===0?'Perfecto, sin errores.':err<=3?'Muy bien. Repasa las pistas.':'Repasa las tarjetas y vuelve a intentar.';
+  $('#qbox').innerHTML='<div style="text-align:center;padding:10px 0"><div class="big">'+err+' errores</div><p>'+m+'</p><p style="margin-top:14px"><button class="act" id="again">Jugar de nuevo</button></p></div>';
   $('#again').onclick=start;return}
- const q=order[i];done=false;$('#qn').textContent='Pregunta '+(i+1)+' de '+Q.length;
- const opts=sh(q.o.map((t,n)=>({t,ok:n===q.a})));
- $('#qbox').innerHTML='<p><strong>'+q.q+'</strong></p>'+(q.c?'<div class="sql">'+hl(q.c.replace('___','<mark>___</mark>'))+'</div>':'')+
-  '<div class="opts">'+opts.map((o,n)=>'<button data-n="'+n+'">'+o.t+'</button>').join('')+'</div><div class="fb" id="fb" aria-live="polite"></div><p style="margin-top:12px" id="nx"></p>';
- document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-  if(done)return;done=true;const o=opts[+b.dataset.n];
-  if(o.ok)score++;
-  document.querySelectorAll('.opts button').forEach((x,n)=>{if(opts[n].ok)x.classList.add('ok')});
-  if(!o.ok)b.classList.add('bad');
-  const f=$('#fb');f.className='fb '+(o.ok?'ok':'bad');
-  f.innerHTML=(o.ok?'Correcto. ':'Casi. ')+'Palabra clave: <mark>'+q.k+'</mark> · '+q.h;
-  $('#sc').textContent='Puntaje: '+score;
-  $('#nx').innerHTML='<button class="act" id="nb">'+(i+1<Q.length?'Siguiente':'Ver resultado')+'</button>';
-  $('#nb').onclick=()=>{i++;show()};$('#nb').focus()})}
+ const col=(ord,side)=>ord.map(n=>{const p=rnd[n];let c='pair';
+  if(done.has(n))c+=' ok';else if(sel&&sel.s===side&&sel.n===n)c+=' sel';
+  return '<button class="'+c+'" data-s="'+side+'" data-n="'+n+'"'+(done.has(n)?' disabled':'')+'>'+(side==='w'?p.w:p.m)+'</button>'}).join('');
+ $('#qbox').innerHTML='<div class="pairs"><div>'+col(lo,'w')+'</div><div>'+col(mo,'m')+'</div></div><div class="fb '+(cls||'')+'" id="fb" aria-live="polite">'+(msg||'Elige una palabra o un significado para empezar.')+'</div>';
+ document.querySelectorAll('.pair').forEach(b=>b.onclick=()=>{
+  const s=b.dataset.s,n=+b.dataset.n;
+  if(!sel||sel.s===s){sel={s,n};draw();return}
+  const prev=sel.n;sel=null;
+  if(prev===n){done.add(n);const p=rnd[n];draw('Correcto. Palabra clave: <mark>'+p.k+'</mark> · '+p.h,'ok')}
+  else{err++;const p=rnd[s==='w'?n:prev];draw('Casi. Pista de <mark>'+p.w+'</mark>: palabra clave <mark>'+p.k+'</mark> · '+p.h,'bad')}})}
 start();
 </script>
 </body>
