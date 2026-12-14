@@ -1,0 +1,780 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Academy | Funciones SQL</title>
+
+    <style>
+        :root{
+            --bg:#080f1d;
+            --panel:#111d30;
+            --panel2:#192a40;
+            --green:#4ade80;
+            --blue:#60a5fa;
+            --yellow:#facc15;
+            --text:#e5edf7;
+            --muted:#94a3b8;
+            --border:#293b52;
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0;background:var(--bg);color:var(--text);
+            font-family:Arial,sans-serif;display:flex;min-height:100vh;
+        }
+        .sidebar{
+            width:245px;background:#0c1728;
+            border-right:1px solid var(--border);
+            padding:24px 15px;position:fixed;
+            inset:0 auto 0 0;overflow-y:auto;
+        }
+        .logo{font-size:23px;font-weight:bold;color:var(--green)}
+        .logo span{color:white}
+        .subtitle{font-size:11px;color:var(--muted);margin:7px 0 30px}
+        .menu-title{
+            color:#64748b;font-size:10px;letter-spacing:2px;
+            margin:23px 10px 9px;
+        }
+        .nav{
+            display:block;width:100%;text-align:left;
+            background:transparent;color:#cbd5e1;
+            padding:12px;border:0;border-radius:9px;
+            cursor:pointer;margin:4px 0;font-size:13px;
+        }
+        .nav:hover,.nav.active{
+            background:#19334a;color:var(--green);
+        }
+        main{
+            margin-left:245px;width:calc(100% - 245px);
+            padding:32px;max-width:1300px;
+        }
+        .top{
+            display:flex;justify-content:space-between;
+            align-items:center;gap:15px;flex-wrap:wrap;
+            margin-bottom:25px;
+        }
+        .top small{color:var(--green);letter-spacing:2px}
+        .top h1{margin:7px 0;font-size:29px}
+        .search{
+            background:var(--panel);border:1px solid var(--border);
+            padding:12px;border-radius:9px;color:white;outline:none;
+        }
+        .hero{
+            background:linear-gradient(120deg,#123a38,#10243d,#17223b);
+            border:1px solid #28534a;border-radius:17px;
+            padding:27px;margin-bottom:23px;
+        }
+        .hero-tag{color:#86efac;font-size:11px;letter-spacing:2px}
+        .hero h2{font-size:27px;margin:12px 0}
+        .hero p{color:#c2d4e8;line-height:1.7}
+        .cards{
+            display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+            gap:13px;margin:20px 0;
+        }
+        .card{
+            background:var(--panel);border:1px solid var(--border);
+            border-radius:13px;padding:18px;
+        }
+        .card .emoji{font-size:27px}
+        .card h3{margin:12px 0 5px}
+        .card p{font-size:12px;color:var(--muted);line-height:1.5}
+        .section{display:none;animation:show .25s}
+        .section.active{display:block}
+        @keyframes show{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        .section-title{font-size:25px;margin-bottom:8px}
+        .intro{color:var(--muted);line-height:1.6;margin-bottom:22px}
+        .lesson{
+            background:var(--panel);border:1px solid var(--border);
+            border-radius:14px;padding:21px;margin-bottom:16px;
+        }
+        .lesson h3{color:var(--green);margin-top:0}
+        .lesson p,.lesson li{
+            color:#cbd5e1;font-size:14px;line-height:1.7;
+        }
+        .code{
+            background:#020914;color:#86efac;padding:17px;
+            border-radius:10px;white-space:pre-wrap;overflow-x:auto;
+            font-family:Consolas,monospace;font-size:14px;
+            line-height:1.8;border-left:3px solid var(--green);
+            margin:15px 0;
+        }
+        .note{
+            background:#172c3d;border-left:3px solid var(--blue);
+            padding:13px;border-radius:7px;color:#bfdbfe;
+            font-size:13px;line-height:1.6;margin-top:14px;
+        }
+        .warning{
+            background:#352b17;border-left:3px solid var(--yellow);
+            padding:13px;border-radius:7px;color:#fde68a;
+            font-size:13px;line-height:1.6;margin-top:14px;
+        }
+        table{width:100%;border-collapse:collapse;font-size:13px}
+        th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border)}
+        th{color:var(--green)}
+        td{color:#cbd5e1}
+        .badge{
+            display:inline-block;padding:5px 9px;border-radius:20px;
+            background:#16432f;color:#86efac;font-size:11px;
+        }
+        .result-box{
+            background:#071525;border:1px solid #263b50;
+            padding:16px;border-radius:10px;margin-top:13px;
+        }
+        .result-box h4{color:var(--blue);margin:0 0 12px}
+        .result-box table{background:#101e30}
+        .action{
+            background:#15803d;color:white;padding:12px 17px;
+            border:0;border-radius:8px;cursor:pointer;
+            font-weight:bold;
+        }
+        .action:hover{background:#166534}
+        .action:disabled{opacity:.5;cursor:not-allowed}
+        .quiz-option{
+            display:block;width:100%;text-align:left;
+            background:var(--panel2);border:1px solid var(--border);
+            padding:14px;color:white;border-radius:9px;
+            cursor:pointer;margin:8px 0;
+        }
+        .quiz-option:hover{border-color:var(--green)}
+        .quiz-option.selected{background:#16432f;border-color:var(--green)}
+        .quiz-option:disabled{cursor:default}
+        .feedback{padding:13px;border-radius:8px;margin:12px 0;font-size:13px;line-height:1.6}
+        .good{background:#123c2b;color:#86efac}
+        .bad{background:#471d27;color:#fca5a5}
+        .hidden{display:none}
+        footer{text-align:center;color:#64748b;font-size:12px;margin:35px 0}
+        @media(max-width:800px){
+            body{display:block}
+            .sidebar{position:relative;width:100%;height:auto;border:0;border-bottom:1px solid var(--border)}
+            main{margin:0;width:100%;padding:19px}
+            .top h1{font-size:23px}
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">SQL <span>ACADEMY</span></div>
+    <div class="subtitle">CENTRO DE APRENDIZAJE</div>
+
+    <div class="menu-title">INTRODUCCIÓN</div>
+    <button class="nav active" onclick="showSection('inicio',this)">🏠 Inicio</button>
+    <button class="nav" onclick="showSection('conceptos',this)">📘 Conceptos básicos</button>
+
+    <div class="menu-title">FUNCIONES SQL</div>
+    <button class="nav" onclick="showSection('sum',this)">➕ SUM() - Sumar</button>
+    <button class="nav" onclick="showSection('avg',this)">📊 AVG() - Promedio</button>
+    <button class="nav" onclick="showSection('max',this)">🔝 MAX() - Máximo</button>
+    <button class="nav" onclick="showSection('min',this)">🔻 MIN() - Mínimo</button>
+    <button class="nav" onclick="showSection('count',this)">🔢 COUNT() - Contar</button>
+    <button class="nav" onclick="showSection('as',this)">🏷️ AS - Alias</button>
+
+    <div class="menu-title">APLICACIÓN</div>
+    <button class="nav" onclick="showSection('combinadas',this)">🧩 Consultas combinadas</button>
+    <button class="nav" onclick="showSection('comparacion',this)">📋 Comparación</button>
+    <button class="nav" onclick="showSection('ejercicios',this)">🧠 Ejercicios</button>
+    <button class="nav" onclick="showSection('evaluacion',this)">🏆 Evaluación</button>
+</aside>
+
+<main>
+    <div class="top">
+        <div>
+            <small>PLATAFORMA EDUCATIVA</small>
+            <h1>Funciones de agregación SQL</h1>
+        </div>
+        <input class="search" id="search" placeholder="🔎 Buscar tema..." oninput="searchTopic()">
+    </div>
+
+    <!-- INICIO -->
+    <section id="inicio" class="section active">
+        <div class="hero">
+            <div class="hero-tag">MÓDULO DE APRENDIZAJE</div>
+            <h2>Domina las funciones SQL</h2>
+            <p>Aprende a sumar, calcular promedios, encontrar valores máximos y mínimos, contar registros y utilizar alias en tus consultas.</p>
+            <button class="action" onclick="showSection('conceptos')">Comenzar aprendizaje →</button>
+        </div>
+
+        <h2>Tu ruta de aprendizaje</h2>
+        <p class="intro">Selecciona una función y descubre cómo utilizarla.</p>
+
+        <div class="cards">
+            <div class="card"><div class="emoji">➕</div><h3>SUM()</h3><p>Suma los valores de una columna.</p></div>
+            <div class="card"><div class="emoji">📊</div><h3>AVG()</h3><p>Calcula el promedio de los valores.</p></div>
+            <div class="card"><div class="emoji">🔝</div><h3>MAX()</h3><p>Encuentra el valor más alto.</p></div>
+            <div class="card"><div class="emoji">🔻</div><h3>MIN()</h3><p>Encuentra el valor más bajo.</p></div>
+            <div class="card"><div class="emoji">🔢</div><h3>COUNT()</h3><p>Cuenta filas o valores.</p></div>
+            <div class="card"><div class="emoji">🏷️</div><h3>AS</h3><p>Asigna nombres temporales.</p></div>
+        </div>
+
+        <div class="lesson">
+            <h3>🎯 Objetivo del módulo</h3>
+            <p>Al terminar este contenido podrás utilizar funciones de agregación para analizar información de una base de datos y presentar resultados de forma clara.</p>
+        </div>
+    </section>
+
+    <!-- CONCEPTOS -->
+    <section id="conceptos" class="section">
+        <h2 class="section-title">📘 Conceptos básicos</h2>
+        <p class="intro">Antes de utilizar las funciones, es importante conocer algunos elementos de SQL.</p>
+
+        <div class="lesson">
+            <h3>¿Qué son las funciones de agregación?</h3>
+            <p>Son funciones SQL que realizan operaciones sobre un conjunto de valores y devuelven un único resultado por cada grupo de datos.</p>
+            <div class="note">💡 Se utilizan principalmente para analizar información, realizar cálculos y obtener estadísticas de una tabla.</div>
+        </div>
+
+        <div class="lesson">
+            <h3>Tabla que utilizaremos en los ejemplos</h3>
+            <p>Imagina que tenemos una tabla llamada productos con la siguiente información:</p>
+            <table>
+                <tr><th>ID</th><th>Producto</th><th>Precio</th><th>Stock</th></tr>
+                <tr><td>1</td><td>Teclado</td><td>20.00</td><td>10</td></tr>
+                <tr><td>2</td><td>Mouse</td><td>10.00</td><td>15</td></tr>
+                <tr><td>3</td><td>Monitor</td><td>150.00</td><td>5</td></tr>
+                <tr><td>4</td><td>Audífonos</td><td>40.00</td><td>8</td></tr>
+                <tr><td>5</td><td>Parlante</td><td>30.00</td><td>12</td></tr>
+            </table>
+        </div>
+
+        <div class="lesson">
+            <h3>Estructura general</h3>
+            <div class="code">SELECT FUNCION(columna) AS alias
+                FROM nombre_tabla;</div>
+            <p><strong>SELECT:</strong> indica qué información consultar.</p>
+            <p><strong>FUNCION:</strong> operación que se realizará.</p>
+            <p><strong>AS:</strong> asigna un nombre temporal al resultado.</p>
+            <p><strong>FROM:</strong> indica la tabla donde se encuentran los datos.</p>
+        </div>
+    </section>
+
+    <!-- SUM -->
+    <section id="sum" class="section">
+        <h2 class="section-title">➕ SUM() - Sumar valores</h2>
+        <p class="intro">La función SUM permite calcular la suma total de los valores numéricos de una columna.</p>
+
+        <div class="lesson">
+            <span class="badge">FUNCIÓN DE AGREGACIÓN</span>
+            <h3>¿Qué es SUM()?</h3>
+            <p>SUM() suma todos los valores numéricos de una columna y devuelve un único resultado.</p>
+            <div class="code">SELECT SUM(precio) AS Total_Precios
+                FROM productos;</div>
+            <div class="result-box">
+                <h4>Resultado de la consulta</h4>
+                <table>
+                    <tr><th>Total_Precios</th></tr>
+                    <tr><td>250.00</td></tr>
+                </table>
+            </div>
+            <p>El resultado es 250 porque suma 20 + 10 + 150 + 40 + 30.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>¿Para qué se utiliza?</h3>
+            <ul>
+                <li>Calcular el total de ventas.</li>
+                <li>Sumar el dinero de los pedidos.</li>
+                <li>Calcular el inventario total.</li>
+                <li>Obtener el total de cantidades vendidas.</li>
+            </ul>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo con pedidos</h3>
+            <div class="code">SELECT SUM(total) AS Total_Ventas
+                FROM pedidos;</div>
+            <p>Calcula cuánto dinero representan todos los pedidos.</p>
+        </div>
+
+        <div class="note">💡 Recuerda: SUM = SUMAR. Se utiliza con columnas numéricas.</div>
+    </section>
+
+    <!-- AVG -->
+    <section id="avg" class="section">
+        <h2 class="section-title">📊 AVG() - Promedio</h2>
+        <p class="intro">Calcula la media aritmética de los valores de una columna.</p>
+
+        <div class="lesson">
+            <h3>¿Qué es AVG()?</h3>
+            <p>AVG() suma los valores y divide el resultado para la cantidad de valores considerados.</p>
+            <div class="code">SELECT AVG(precio) AS Precio_Promedio
+                FROM productos;</div>
+            <div class="result-box">
+                <h4>Resultado de la consulta</h4>
+                <table>
+                    <tr><th>Precio_Promedio</th></tr>
+                    <tr><td>50.00</td></tr>
+                </table>
+            </div>
+            <p>El promedio se calcula así:</p>
+            <div class="code">(20 + 10 + 150 + 40 + 30) / 5 = 50</div>
+        </div>
+
+        <div class="lesson">
+            <h3>¿Para qué se utiliza?</h3>
+            <ul>
+                <li>Calcular el precio promedio de productos.</li>
+                <li>Obtener el promedio de notas de estudiantes.</li>
+                <li>Calcular el promedio de ventas.</li>
+                <li>Analizar promedios de salarios.</li>
+            </ul>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo con estudiantes</h3>
+            <div class="code">SELECT AVG(nota) AS Promedio_Notas
+                FROM estudiantes;</div>
+            <p>Calcula el promedio de las notas registradas.</p>
+        </div>
+
+        <div class="note">💡 Recuerda: AVG viene de Average, que significa promedio.</div>
+    </section>
+
+    <!-- MAX -->
+    <section id="max" class="section">
+        <h2 class="section-title">🔝 MAX() - Valor máximo</h2>
+        <p class="intro">Encuentra el valor más alto de una columna.</p>
+
+        <div class="lesson">
+            <h3>¿Qué es MAX()?</h3>
+            <p>MAX() devuelve el mayor valor encontrado entre los registros de una columna.</p>
+            <div class="code">SELECT MAX(precio) AS Precio_Maximo
+                FROM productos;</div>
+            <div class="result-box">
+                <h4>Resultado de la consulta</h4>
+                <table>
+                    <tr><th>Precio_Maximo</th></tr>
+                    <tr><td>150.00</td></tr>
+                </table>
+            </div>
+            <p>El valor máximo es 150, correspondiente al monitor.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>¿Para qué se utiliza?</h3>
+            <ul>
+                <li>Encontrar el producto más caro.</li>
+                <li>Identificar la nota más alta.</li>
+                <li>Obtener la venta de mayor valor.</li>
+                <li>Buscar la fecha más reciente.</li>
+            </ul>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo con estudiantes</h3>
+            <div class="code">SELECT MAX(nota) AS Nota_Mas_Alta
+                FROM estudiantes;</div>
+        </div>
+
+        <div class="note">💡 Recuerda: MAX = máximo = el valor más grande.</div>
+    </section>
+
+    <!-- MIN -->
+    <section id="min" class="section">
+        <h2 class="section-title">🔻 MIN() - Valor mínimo</h2>
+        <p class="intro">Encuentra el valor más pequeño de una columna.</p>
+
+        <div class="lesson">
+            <h3>¿Qué es MIN()?</h3>
+            <p>MIN() devuelve el menor valor encontrado entre los registros de una columna.</p>
+            <div class="code">SELECT MIN(precio) AS Precio_Minimo
+                FROM productos;</div>
+            <div class="result-box">
+                <h4>Resultado de la consulta</h4>
+                <table>
+                    <tr><th>Precio_Minimo</th></tr>
+                    <tr><td>10.00</td></tr>
+                </table>
+            </div>
+            <p>El valor mínimo es 10, correspondiente al mouse.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>¿Para qué se utiliza?</h3>
+            <ul>
+                <li>Encontrar el producto más económico.</li>
+                <li>Identificar la nota más baja.</li>
+                <li>Buscar la venta de menor valor.</li>
+                <li>Obtener la fecha más antigua.</li>
+            </ul>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo con estudiantes</h3>
+            <div class="code">SELECT MIN(nota) AS Nota_Mas_Baja
+                FROM estudiantes;</div>
+        </div>
+
+        <div class="note">💡 Recuerda: MIN = mínimo = el valor más pequeño.</div>
+    </section>
+
+    <!-- COUNT -->
+    <section id="count" class="section">
+        <h2 class="section-title">🔢 COUNT() - Contar registros</h2>
+        <p class="intro">Cuenta la cantidad de filas o valores que existen en una consulta.</p>
+
+        <div class="lesson">
+            <h3>¿Qué es COUNT()?</h3>
+            <p>COUNT() permite contar registros o valores no nulos de una columna.</p>
+            <div class="code">SELECT COUNT(*) AS Total_Productos
+                FROM productos;</div>
+            <div class="result-box">
+                <h4>Resultado de la consulta</h4>
+                <table>
+                    <tr><th>Total_Productos</th></tr>
+                    <tr><td>5</td></tr>
+                </table>
+            </div>
+            <p>Existen cinco registros en la tabla productos.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>Diferencia entre COUNT(*) y COUNT(columna)</h3>
+            <div class="code">-- Cuenta todas las filas
+                SELECT COUNT(*) AS Total
+                FROM productos;
+
+                -- Cuenta los precios que no sean NULL
+                SELECT COUNT(precio) AS Precios_Registrados
+                FROM productos;</div>
+            <div class="note">💡 COUNT(*) cuenta todas las filas. COUNT(columna) ignora los valores NULL.</div>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo con clientes</h3>
+            <div class="code">SELECT COUNT(*) AS Total_Clientes
+                FROM clientes;</div>
+            <p>Cuenta cuántos clientes están registrados.</p>
+        </div>
+    </section>
+
+    <!-- AS -->
+    <section id="as" class="section">
+        <h2 class="section-title">🏷️ AS - Alias</h2>
+        <p class="intro">Una herramienta para mostrar resultados con nombres más claros.</p>
+
+        <div class="lesson">
+            <h3>¿Qué es AS?</h3>
+            <p>AS es una palabra clave SQL que permite asignar un alias o nombre temporal a una columna o tabla dentro de una consulta.</p>
+            <div class="code">SELECT nombre AS Nombre_Cliente
+                FROM clientes;</div>
+            <p>La columna nombre aparecerá como Nombre_Cliente en el resultado.</p>
+            <div class="note">💡 AS no cambia el nombre original de la columna. El alias solo se utiliza en el resultado de la consulta.</div>
+        </div>
+
+        <div class="lesson">
+            <h3>AS con funciones de agregación</h3>
+            <div class="code">SELECT
+                SUM(precio) AS Suma,
+                AVG(precio) AS Promedio,
+                MAX(precio) AS Mayor,
+                MIN(precio) AS Menor,
+                COUNT(*) AS Cantidad
+                FROM productos;</div>
+            <p>Los resultados tendrán los nombres indicados después de AS.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>AS con tablas</h3>
+            <div class="code">SELECT c.nombre
+                FROM clientes AS c;</div>
+            <p>En este caso, c es el alias de la tabla clientes.</p>
+        </div>
+    </section>
+
+    <!-- COMBINADAS -->
+    <section id="combinadas" class="section">
+        <h2 class="section-title">🧩 Consultas combinadas</h2>
+        <p class="intro">Aprende a utilizar varias funciones en una misma consulta.</p>
+
+        <div class="lesson">
+            <h3>Ejemplo 1: todas las funciones</h3>
+            <div class="code">SELECT
+                SUM(precio) AS Total,
+                AVG(precio) AS Promedio,
+                MAX(precio) AS Mayor,
+                MIN(precio) AS Menor,
+                COUNT(*) AS Cantidad
+                FROM productos;</div>
+            <p>Esta consulta calcula cinco resultados diferentes en una sola ejecución.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo 2: funciones con WHERE</h3>
+            <div class="code">SELECT AVG(precio) AS Promedio
+                FROM productos
+                WHERE precio > 20;</div>
+            <p>Calcula el promedio únicamente de los productos cuyo precio es superior a 20.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo 3: funciones con GROUP BY</h3>
+            <div class="code">SELECT estado,
+                SUM(total) AS Total_Ventas
+                FROM pedidos
+                GROUP BY estado;</div>
+            <p>Calcula el total de ventas agrupando los pedidos según su estado.</p>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejemplo 4: funciones con ORDER BY</h3>
+            <div class="code">SELECT id_cliente,
+                SUM(total) AS Total_Compras
+                FROM pedidos
+                GROUP BY id_cliente
+                ORDER BY Total_Compras DESC;</div>
+            <p>Calcula el total de compras de cada cliente y ordena los resultados de mayor a menor.</p>
+        </div>
+    </section>
+
+    <!-- COMPARACION -->
+    <section id="comparacion" class="section">
+        <h2 class="section-title">📋 Comparación general</h2>
+        <p class="intro">La mejor forma de memorizar las funciones es reconocer qué resultado produce cada una.</p>
+
+        <div class="lesson">
+            <h3>Tabla de referencia</h3>
+            <table>
+                <tr><th>Función</th><th>Acción</th><th>Ejemplo</th><th>Resultado</th></tr>
+                <tr><td>SUM()</td><td>Sumar</td><td>10+20+30</td><td>60</td></tr>
+                <tr><td>AVG()</td><td>Promediar</td><td>(10+20+30)/3</td><td>20</td></tr>
+                <tr><td>MAX()</td><td>Buscar mayor</td><td>10,20,30</td><td>30</td></tr>
+                <tr><td>MIN()</td><td>Buscar menor</td><td>10,20,30</td><td>10</td></tr>
+                <tr><td>COUNT()</td><td>Contar filas</td><td>3 registros</td><td>3</td></tr>
+                <tr><td>AS</td><td>Dar alias</td><td>AS Total</td><td>Nombre temporal</td></tr>
+            </table>
+        </div>
+
+        <div class="lesson">
+            <h3>Truco para el examen</h3>
+            <ul>
+                <li><strong>SUM:</strong> ¿Cuánto hay en total?</li>
+                <li><strong>AVG:</strong> ¿Cuál es el promedio?</li>
+                <li><strong>MAX:</strong> ¿Cuál es el mayor?</li>
+                <li><strong>MIN:</strong> ¿Cuál es el menor?</li>
+                <li><strong>COUNT:</strong> ¿Cuántos existen?</li>
+                <li><strong>AS:</strong> ¿Qué nombre tendrá el resultado?</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- EJERCICIOS -->
+    <section id="ejercicios" class="section">
+        <h2 class="section-title">🧠 Ejercicios prácticos</h2>
+        <p class="intro">Intenta escribir las consultas antes de mirar las soluciones.</p>
+
+        <div class="lesson">
+            <h3>Ejercicio 1: total de productos</h3>
+            <p>Escribe una consulta que sume todos los precios de la tabla productos.</p>
+            <button class="action" onclick="toggleSolution('sol1')">Mostrar solución</button>
+            <div id="sol1" class="code hidden">SELECT SUM(precio) AS Total
+                FROM productos;</div>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejercicio 2: promedio de precios</h3>
+            <p>Calcula el precio promedio de los productos.</p>
+            <button class="action" onclick="toggleSolution('sol2')">Mostrar solución</button>
+            <div id="sol2" class="code hidden">SELECT AVG(precio) AS Promedio
+                FROM productos;</div>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejercicio 3: precio más alto</h3>
+            <p>Encuentra el producto con el precio más alto mediante MAX.</p>
+            <button class="action" onclick="toggleSolution('sol3')">Mostrar solución</button>
+            <div id="sol3" class="code hidden">SELECT MAX(precio) AS Precio_Maximo
+                FROM productos;</div>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejercicio 4: precio más bajo</h3>
+            <p>Encuentra el precio mínimo de todos los productos.</p>
+            <button class="action" onclick="toggleSolution('sol4')">Mostrar solución</button>
+            <div id="sol4" class="code hidden">SELECT MIN(precio) AS Precio_Minimo
+                FROM productos;</div>
+        </div>
+
+        <div class="lesson">
+            <h3>Ejercicio 5: contar productos</h3>
+            <p>Cuenta todos los registros de la tabla productos.</p>
+            <button class="action" onclick="toggleSolution('sol5')">Mostrar solución</button>
+            <div id="sol5" class="code hidden">SELECT COUNT(*) AS Cantidad
+                FROM productos;</div>
+        </div>
+    </section>
+
+
+    <nav class="menu-conexion">
+        <a href="info.html">📘 Material de estudio</a>
+        <a href="index.html">🎮 Juego SQL</a>
+    </nav>
+
+    <style>
+        .menu-conexion {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            background: #0c1728;
+            border-bottom: 1px solid #293b52;
+        }
+
+        .menu-conexion a {
+            text-decoration: none;
+            color: #86efac;
+            background: #192a40;
+            padding: 12px 18px;
+            border-radius: 9px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            transition: .3s;
+        }
+
+        .menu-conexion a:hover {
+            background: #166534;
+            color: white;
+        }
+    </style>
+
+</main>
+
+<script>
+    function showSection(id,button){
+        document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+        if(button)button.classList.add('active');
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function searchTopic(){
+        const term=document.getElementById('search').value.toLowerCase().trim();
+        if(!term)return;
+        const sections=[...document.querySelectorAll('.section')];
+        const found=sections.find(s=>s.innerText.toLowerCase().includes(term));
+        if(found){
+            showSection(found.id);
+            document.querySelectorAll('.nav').forEach(n=>{
+                n.classList.toggle('active',
+                    n.getAttribute('onclick')?.includes("'"+found.id+"'"));
+            });
+        }
+    }
+
+    function toggleSolution(id){
+        document.getElementById(id).classList.toggle('hidden');
+    }
+
+    const questionBank=[
+        {q:"¿Qué función suma los valores de una columna?",o:["AVG()","SUM()","MIN()","MAX()"],a:"SUM()",e:"SUM() realiza una suma."},
+        {q:"¿Qué función calcula el promedio?",o:["COUNT()","MAX()","AVG()","MIN()"],a:"AVG()",e:"AVG() calcula la media aritmética."},
+        {q:"¿Qué función devuelve el valor más alto?",o:["MIN()","SUM()","MAX()","AVG()"],a:"MAX()",e:"MAX() devuelve el valor máximo."},
+        {q:"¿Qué función devuelve el valor más pequeño?",o:["MIN()","COUNT()","AVG()","SUM()"],a:"MIN()",e:"MIN() devuelve el valor mínimo."},
+        {q:"¿Qué función cuenta todas las filas?",o:["SUM()","COUNT(*)","AVG()","MAX()"],a:"COUNT(*)",e:"COUNT(*) cuenta todas las filas."},
+        {q:"¿Para qué sirve AS?",o:["Borrar registros","Crear tablas","Asignar un alias","Ordenar datos"],a:"Asignar un alias",e:"AS asigna un nombre temporal."},
+        {q:"¿Qué resultado produce SUM(10,20,30) conceptualmente?",o:["20","30","60","10"],a:"60",e:"10 + 20 + 30 = 60."},
+        {q:"Si los valores son 10, 20 y 30, ¿cuánto es AVG?",o:["60","30","10","20"],a:"20",e:"(10 + 20 + 30) / 3 = 20."},
+        {q:"¿Qué función permite conocer la nota más alta?",o:["AVG()","MAX()","MIN()","COUNT()"],a:"MAX()",e:"MAX() devuelve la nota más alta."},
+        {q:"¿Qué cuenta COUNT(precio)?",o:["Todas las filas siempre","Valores no nulos de precio","El precio más alto","La suma de precios"],a:"Valores no nulos de precio",e:"COUNT(columna) ignora los valores NULL."}
+    ];
+
+    let questions=[],index=0,selected="",answered=false,score=0;
+
+    function shuffle(array){
+        return [...array].sort(()=>Math.random()-.5);
+    }
+
+    function startQuiz(){
+        questions=shuffle(questionBank).slice(0,5);
+        index=0;score=0;
+        renderQuestion();
+    }
+
+    function renderQuestion(){
+        selected="";
+        answered=false;
+        const q=questions[index];
+        document.getElementById('qNumber').textContent=
+            `PREGUNTA ${index+1} DE 5`;
+        document.getElementById('qText').textContent=q.q;
+        document.getElementById('qFeedback').innerHTML="";
+        document.getElementById('qNext').disabled=true;
+        document.getElementById('qNext').textContent=
+            index===4?"Ver resultado":"Siguiente →";
+
+        const container=document.getElementById('qOptions');
+        container.innerHTML="";
+
+        shuffle(q.o).forEach(option=>{
+            const b=document.createElement('button');
+            b.className="quiz-option";
+            b.textContent=option;
+            b.onclick=()=>{
+                if(answered)return;
+                selected=option;
+                document.querySelectorAll('.quiz-option').forEach(x=>x.classList.remove('selected'));
+                b.classList.add('selected');
+                document.getElementById('qNext').disabled=false;
+            };
+            container.appendChild(b);
+        });
+    }
+
+    function nextQuestion(){
+        if(!answered){
+            answered=true;
+            const q=questions[index];
+            const right=selected===q.a;
+            if(right)score++;
+
+            document.querySelectorAll('.quiz-option').forEach(b=>{
+                b.disabled=true;
+                if(b.textContent===q.a)b.style.borderColor='#4ade80';
+                else if(b.textContent===selected)b.style.borderColor='#ef4444';
+            });
+
+            document.getElementById('qFeedback').innerHTML=
+                `<div class="feedback ${right?'good':'bad'}">
+    ${right?'✅ ¡Respuesta correcta!':'❌ Respuesta incorrecta.'}
+    <br>${q.e}</div>`;
+            document.getElementById('qNext').textContent=
+                index===4?"Ver resultado":"Continuar →";
+            return;
+        }
+
+        if(index<4){
+            index++;
+            renderQuestion();
+        }else{
+            showResults();
+        }
+    }
+
+    function showResults(){
+        document.getElementById('qNumber').textContent="EVALUACIÓN FINALIZADA";
+        document.getElementById('qText').textContent=
+            `Tu puntuación: ${score} de 5`;
+        document.getElementById('qOptions').innerHTML="";
+        document.getElementById('qFeedback').innerHTML=
+            `<div class="feedback ${score>=4?'good':'bad'}">
+  ${score===5?'🏆 ¡Excelente! Dominas las funciones SQL.':
+                score>=3?'👏 Buen trabajo. Sigue practicando.':
+                    '📚 Repasa el material e inténtalo de nuevo.'}
+  </div>`;
+        const button=document.getElementById('qNext');
+        button.textContent="🔄 Repetir evaluación";
+        button.disabled=false;
+        button.onclick=()=>{
+            button.onclick=nextQuestion;
+            startQuiz();
+        };
+    }
+
+    startQuiz();
+
+
+</script>
+</body>
+</html>
