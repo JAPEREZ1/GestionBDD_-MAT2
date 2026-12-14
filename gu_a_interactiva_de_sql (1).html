@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Visual Express — Guía y 4 Juegos Interactivos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .sql-kw { color: #38bdf8; font-weight: 700; }
+        .sql-fn { color: #f472b6; font-weight: 600; }
+        .sql-str { color: #a3e635; }
+        .sql-num { color: #fb923c; }
+        .sql-op { color: #94a3b8; }
+
+        .row-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .row-dimmed {
+            opacity: 0.25;
+            transform: scale(0.985);
+            background-color: #f1f5f9;
+        }
+        .row-highlighted {
+            background-color: #eef2ff;
+            border-left: 4px solid #4f46e5;
+            transform: scale(1.005);
+        }
+
+        .venn-circle {
+            transition: fill-opacity 0.3s ease, fill 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Barra de progreso de lectura -->
+    <div class="fixed top-0 left-0 w-full h-1 bg-slate-200 z-50">
+        <div id="scroll-progress" class="h-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500 w-0 transition-all duration-100"></div>
+    </div>
+
+    <!-- Navegación Fija Superior -->
+    <header class="sticky top-1 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+        <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 font-extrabold text-base text-slate-900">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                </div>
+                <span>SQL<span class="text-indigo-600">Express</span></span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-1 text-xs font-semibold text-slate-600">
+                <a href="#filtrar" class="px-2.5 py-1.5 rounded-lg hover:bg-sky-50 hover:text-sky-700 transition">1. Filtrar</a>
+                <a href="#ordenar" class="px-2.5 py-1.5 rounded-lg hover:bg-amber-50 hover:text-amber-700 transition">2. Ordenar</a>
+                <a href="#agrupar" class="px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 transition">3. Agrupar</a>
+                <a href="#unir" class="px-2.5 py-1.5 rounded-lg hover:bg-purple-50 hover:text-purple-700 transition">4. Unir</a>
+                <a href="#juegos" class="ml-2 px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-1.5">
+                    <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> 4 Mini-Juegos
+                </a>
+            </nav>
+
+            <a href="#juegos" class="md:hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center gap-1">
+                <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Jugar
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Compacto -->
+    <section class="pt-10 pb-8 px-4 max-w-5xl mx-auto text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold mb-3">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Visual • Directo • Práctico
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-2">
+            SQL Esencial en <span class="text-indigo-600">4 Conceptos Visuales</span>
+        </h1>
+        <p class="max-w-xl mx-auto text-slate-500 text-sm sm:text-base mb-6">
+            Explora cada diagrama interactivo en segundos y pon a prueba tu dominio con 4 mini-juegos diseñados para cada tema.
+        </p>
+
+        <!-- Accesos directos -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-3xl mx-auto">
+            <a href="#filtrar" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-sky-400 transition flex items-center gap-2.5 text-left">
+                <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="filter" class="w-4 h-4"></i></span>
+                <div>
+                    <div class="font-bold text-xs text-slate-900">1. Filtrar</div>
+                    <div class="text-[11px] font-mono text-slate-500">WHERE</div>
+                </div>
+            </a>
+            <a href="#ordenar" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-amber-400 transition flex items-center gap-2.5 text-left">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="arrow-up-down" class="w-4 h-4"></i></span>
+                <div>
+                    <div class="font-bold text-xs text-slate-900">2. Ordenar</div>
+                    <div class="text-[11px] font-mono text-slate-500">ORDER BY</div>
+                </div>
+            </a>
+            <a href="#agrupar" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 transition flex items-center gap-2.5 text-left">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></span>
+                <div>
+                    <div class="font-bold text-xs text-slate-900">3. Resumir</div>
+                    <div class="text-[11px] font-mono text-slate-500">GROUP BY</div>
+                </div>
+            </a>
+            <a href="#unir" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-purple-400 transition flex items-center gap-2.5 text-left">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"><i data-lucide="git-merge" class="w-4 h-4"></i></span>
+                <div>
+                    <div class="font-bold text-xs text-slate-900">4. Unir</div>
+                    <div class="text-[11px] font-mono text-slate-500">JOIN</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <main class="max-w-5xl mx-auto px-4 space-y-12 pb-20">
+
+        <!-- ========================================================= -->
+        <!-- TEMA 1: FILTRAR (WHERE)                                   -->
+        <!-- ========================================================= -->
+        <section id="filtrar" class="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600">01 • Filtrar Filas</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Cláusula <code class="text-indigo-600 font-mono">WHERE</code></h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+                    Extrae solo las filas que cumplen una condición lógica (<code class="font-mono text-indigo-600">&gt;</code>, <code class="font-mono text-indigo-600">=</code>, <code class="font-mono text-indigo-600">LIKE</code>, <code class="font-mono text-indigo-600">IN</code>, <code class="font-mono text-indigo-600">BETWEEN</code>) antes de procesar nada más.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                <!-- Controles -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap gap-1.5" id="filter-buttons">
+                        <button onclick="applyFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white transition">Todas</button>
+                        <button onclick="applyFilter('gt')" data-filter="gt" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700 hover:border-indigo-400 transition">precio &gt; 50</button>
+                        <button onclick="applyFilter('eq')" data-filter="eq" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700 hover:border-indigo-400 transition">categoria = 'Tech'</button>
+                        <button onclick="applyFilter('like')" data-filter="like" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700 hover:border-indigo-400 transition">LIKE '%Pro%'</button>
+                        <button onclick="applyFilter('in')" data-filter="in" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700 hover:border-indigo-400 transition">IN ('Hogar','Audio')</button>
+                        <button onclick="applyFilter('between')" data-filter="between" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700 hover:border-indigo-400 transition">BETWEEN 20 AND 80</button>
+                    </div>
+                    <span id="filter-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800">6 / 6 filas</span>
+                </div>
+
+                <!-- SQL en vivo -->
+                <div class="code-block rounded-lg px-3.5 py-2.5 mb-3 text-xs overflow-x-auto">
+                    <span class="sql-kw">SELECT</span> * <span class="sql-kw">FROM</span> productos <span id="filter-sql-clause" class="text-slate-400 italic">-- Sin filtro</span>;
+                </div>
+
+                <!-- Tabla visual -->
+                <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-2 px-3">id</th>
+                                <th class="py-2 px-3">nombre</th>
+                                <th class="py-2 px-3">categoria</th>
+                                <th class="py-2 px-3">precio</th>
+                                <th class="py-2 px-3 text-right">Filtro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="filter-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEMA 2: ORDENAR (ORDER BY & LIMIT)                        -->
+        <!-- ========================================================= -->
+        <section id="ordenar" class="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">02 • Ordenar y Recortar</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900"><code class="text-indigo-600 font-mono">ORDER BY</code> & <code class="text-indigo-600 font-mono">LIMIT</code></h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+                    Organiza las filas de menor a mayor (<code class="font-mono text-indigo-600">ASC</code>) o viceversa (<code class="font-mono text-indigo-600">DESC</code>), y usa <code class="font-mono text-indigo-600">LIMIT</code> para quedarte solo con el Top N.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-slate-50 rounded-xl border border-slate-200 p-4">
+                <!-- Controles -->
+                <div class="md:col-span-5 space-y-3">
+                    <div class="code-block rounded-lg p-3 text-xs overflow-x-auto">
+                        <span class="sql-kw">SELECT</span> nombre, precio<br>
+                        <span class="sql-kw">FROM</span> productos<br>
+                        <span id="sort-sql-clause"><span class="sql-kw">ORDER BY</span> precio <span class="sql-kw">DESC</span></span><span id="limit-sql-clause"></span>;
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Dirección de orden:</div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="updateSort('precio', 'ASC')" id="sort-precio-ASC" class="sort-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700">precio ASC ↑</button>
+                            <button onclick="updateSort('precio', 'DESC')" id="sort-precio-DESC" class="sort-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white">precio DESC ↓</button>
+                            <button onclick="updateSort('nombre', 'ASC')" id="sort-nombre-ASC" class="sort-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700">nombre A→Z</button>
+                            <button onclick="updateSort('nombre', 'DESC')" id="sort-nombre-DESC" class="sort-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700">nombre Z→A</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Línea de corte (LIMIT):</div>
+                        <div class="flex gap-1.5">
+                            <button onclick="updateLimit(6)" id="limit-6" class="limit-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white">Todo (6)</button>
+                            <button onclick="updateLimit(3)" id="limit-3" class="limit-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700">LIMIT 3</button>
+                            <button onclick="updateLimit(2)" id="limit-2" class="limit-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700">LIMIT 2</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista ordenada con línea de corte -->
+                <div class="md:col-span-7 space-y-1.5" id="sort-cards-container"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEMA 3: RESUMIR Y AGRUPAR (GROUP BY & HAVING)             -->
+        <!-- ========================================================= -->
+        <section id="agrupar" class="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">03 • Resumir y Agrupar</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900"><code class="text-indigo-600 font-mono">GROUP BY</code> & <code class="text-indigo-600 font-mono">HAVING</code></h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+                    Reúne filas en cubetas por categoría para aplicar <code class="font-mono text-pink-600">COUNT</code>, <code class="font-mono text-pink-600">SUM</code> o <code class="font-mono text-pink-600">AVG</code>. Usa <code class="font-mono text-pink-600">HAVING</code> para filtrar los grupos ya calculados.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                <!-- Controles -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="updateGroupDemo('COUNT')" id="grp-btn-COUNT" class="grp-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-600 text-white">COUNT(*)</button>
+                        <button onclick="updateGroupDemo('SUM')" id="grp-btn-SUM" class="grp-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700">SUM(precio)</button>
+                        <button onclick="updateGroupDemo('AVG')" id="grp-btn-AVG" class="grp-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700">AVG(precio)</button>
+                    </div>
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="having-toggle" onchange="renderGroupDiagram()" class="rounded text-indigo-600">
+                        <span>Filtro de grupo: <code class="text-pink-600">HAVING</code></span>
+                    </label>
+                </div>
+
+                <div class="code-block rounded-lg px-3.5 py-2.5 mb-4 text-xs overflow-x-auto" id="group-sql-display"></div>
+
+                <!-- Embudo visual en 3 columnas -->
+                <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
+                    <div class="md:col-span-3 bg-white p-3 rounded-lg border border-slate-200">
+                        <div class="text-[10px] font-bold uppercase text-slate-400 mb-1.5 text-center">1. Filas Sueltas</div>
+                        <div class="space-y-1 text-xs font-mono" id="group-step-1"></div>
+                    </div>
+
+                    <div class="md:col-span-1 flex justify-center text-slate-400">
+                        <i data-lucide="arrow-right" class="w-5 h-5 rotate-90 md:rotate-0"></i>
+                    </div>
+
+                    <div class="md:col-span-4 bg-white p-3 rounded-lg border border-slate-200">
+                        <div class="text-[10px] font-bold uppercase text-slate-400 mb-1.5 text-center">2. Cubetas (GROUP BY)</div>
+                        <div class="space-y-1.5" id="group-step-2"></div>
+                    </div>
+
+                    <div class="md:col-span-1 flex justify-center text-slate-400">
+                        <i data-lucide="arrow-right" class="w-5 h-5 rotate-90 md:rotate-0"></i>
+                    </div>
+
+                    <div class="md:col-span-2 bg-white p-3 rounded-lg border-2 border-emerald-500">
+                        <div class="text-[10px] font-bold uppercase text-emerald-700 mb-1.5 text-center">3. Resumen</div>
+                        <div class="space-y-1.5" id="group-step-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TEMA 4: UNIR DATOS (JOINS)                                -->
+        <!-- ========================================================= -->
+        <section id="unir" class="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600">04 • Combinar Tablas</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Cláusula <code class="text-indigo-600 font-mono">JOIN</code></h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md">
+                    Cruza dos tablas usando una llave común (<code class="font-mono text-indigo-600">ON A.id = B.cliente_id</code>). Cuando un lado no tiene pareja, SQL rellena con <code class="font-mono text-rose-600">NULL</code>.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+                <!-- Selector de JOIN -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button onclick="selectJoin('INNER')" id="join-btn-INNER" class="join-btn px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-purple-600 text-white transition">INNER JOIN</button>
+                    <button onclick="selectJoin('LEFT')" id="join-btn-LEFT" class="join-btn px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700 transition">LEFT JOIN</button>
+                    <button onclick="selectJoin('RIGHT')" id="join-btn-RIGHT" class="join-btn px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700 transition">RIGHT JOIN</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center mb-4">
+                    <!-- Venn SVG -->
+                    <div class="lg:col-span-4 bg-white p-3 rounded-xl border border-slate-200 flex flex-col items-center">
+                        <svg viewBox="0 0 280 145" class="w-full max-w-[230px] h-auto">
+                            <defs>
+                                <clipPath id="leftClip"><circle cx="102" cy="72" r="54" /></clipPath>
+                            </defs>
+                            <circle id="venn-left" cx="102" cy="72" r="54" fill="#9333ea" fill-opacity="0.1" stroke="#7e22ce" stroke-width="2" class="venn-circle" />
+                            <circle id="venn-right" cx="178" cy="72" r="54" fill="#0284c7" fill-opacity="0.1" stroke="#0369a1" stroke-width="2" class="venn-circle" />
+                            <circle id="venn-center" cx="178" cy="72" r="54" clip-path="url(#leftClip)" fill="#7e22ce" fill-opacity="0.7" class="venn-circle" />
+                            <text x="68" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">Clientes</text>
+                            <text x="212" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">Pedidos</text>
+                        </svg>
+                        <p id="join-explanation" class="text-[11px] text-center text-slate-600 font-medium mt-1"></p>
+                    </div>
+
+                    <!-- Mini-tablas origen + SQL -->
+                    <div class="lg:col-span-8 space-y-3">
+                        <div class="code-block rounded-lg px-3.5 py-2.5 text-xs overflow-x-auto" id="join-sql-code"></div>
+                        <div class="grid grid-cols-2 gap-2.5 text-xs font-mono">
+                            <div class="bg-white p-2.5 rounded-lg border border-purple-200">
+                                <div class="font-sans font-bold text-purple-800 text-[11px] mb-1">Clientes (Izquierda)</div>
+                                <div class="flex justify-between text-slate-400 border-b pb-0.5"><span>id</span><span>nombre</span></div>
+                                <div class="flex justify-between py-0.5"><span class="font-bold text-purple-700">1</span><span>Ana</span></div>
+                                <div class="flex justify-between py-0.5"><span class="font-bold text-purple-700">2</span><span>Luis</span></div>
+                                <div class="flex justify-between py-0.5 text-slate-400"><span>3</span><span>Sofía</span></div>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-sky-200">
+                                <div class="font-sans font-bold text-sky-800 text-[11px] mb-1">Pedidos (Derecha)</div>
+                                <div class="flex justify-between text-slate-400 border-b pb-0.5"><span>id</span><span>cli_id</span><span>total</span></div>
+                                <div class="flex justify-between py-0.5"><span>101</span><span class="font-bold text-purple-700">1</span><span>$50</span></div>
+                                <div class="flex justify-between py-0.5"><span>102</span><span class="font-bold text-purple-700">2</span><span>$80</span></div>
+                                <div class="flex justify-between py-0.5 text-slate-400"><span>103</span><span>99</span><span>$30</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resultado -->
+                <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-2 px-3">Clientes.nombre</th>
+                                <th class="py-2 px-3">Pedidos.id</th>
+                                <th class="py-2 px-3">Pedidos.total</th>
+                                <th class="py-2 px-3">Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody id="join-result-body" class="divide-y divide-slate-100 font-mono"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECCIÓN DE 4 MINI-JUEGOS INTERACTIVOS                     -->
+        <!-- ========================================================= -->
+        <section id="juegos" class="scroll-mt-20 pt-4">
+            <!-- Cabecera + Marcador Global -->
+            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">
+                        <i data-lucide="trophy" class="w-4 h-4"></i> Arena de Práctica SQL
+                    </div>
+                    <h2 class="text-2xl font-extrabold">4 Mini-Juegos Interactivos</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Completa un reto por cada tema visto para alcanzar los 100 puntos.</p>
+                </div>
+
+                <div class="flex items-center gap-4 bg-slate-800/80 px-4 py-3 rounded-xl border border-slate-700">
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Puntuación Total</div>
+                        <div class="text-2xl font-mono font-extrabold text-emerald-400"><span id="global-score">0</span> <span class="text-sm text-slate-400">/ 100</span></div>
+                        <div class="w-28 h-1.5 bg-slate-700 rounded-full mt-1.5 overflow-hidden">
+                            <div id="global-progress-bar" class="h-full bg-emerald-400 w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                    <button onclick="resetAllGames()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white transition flex items-center gap-1.5" title="Reiniciar los 4 juegos">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reiniciar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de los 4 Juegos -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- ================================================= -->
+                <!-- JUEGO 1: CAZADOR DE FILAS (WHERE)                 -->
+                <!-- ================================================= -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">Juego 1 • Filtrar (WHERE)</span>
+                            <span id="g1-status" class="text-xs font-bold text-slate-400">25 pts</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Cazador de Filas</h3>
+                        <p class="text-xs text-slate-500 mb-3">Haz clic en las filas de la tabla que <strong>sobreviven</strong> a esta consulta:</p>
+
+                        <div id="g1-query" class="code-block rounded-lg p-3 text-xs mb-3"></div>
+
+                        <!-- Tabla interactiva seleccionable -->
+                        <div class="overflow-hidden rounded-xl border border-slate-200 mb-3">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2 px-3">Sel.</th>
+                                        <th class="py-2 px-3">curso</th>
+                                        <th class="py-2 px-3">nivel</th>
+                                        <th class="py-2 px-3">horas</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="g1-table" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div id="g1-feedback" class="hidden p-2.5 rounded-lg text-xs font-medium mb-3 animate-pop"></div>
+                        <div class="flex gap-2">
+                            <button onclick="checkGame1()" id="g1-check-btn" class="flex-1 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Verificar Selección</button>
+                            <button onclick="nextGame1()" id="g1-next-btn" class="hidden flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Otro Reto →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- JUEGO 2: ORDENA EL RANKING (ORDER BY & LIMIT)     -->
+                <!-- ================================================= -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">Juego 2 • Ordenar (ORDER BY)</span>
+                            <span id="g2-status" class="text-xs font-bold text-slate-400">25 pts</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Ordena el Ranking</h3>
+                        <p class="text-xs text-slate-500 mb-3">Usa <code class="bg-slate-100 px-1 rounded">↑</code> <code class="bg-slate-100 px-1 rounded">↓</code> para ordenar las tarjetas como las devolvería SQL (fíjate en el <code class="font-mono text-amber-700">LIMIT</code>):</p>
+
+                        <div id="g2-query" class="code-block rounded-lg p-3 text-xs mb-3"></div>
+
+                        <!-- Tarjetas ordenables -->
+                        <div id="g2-cards" class="space-y-1.5 mb-3"></div>
+                    </div>
+
+                    <div>
+                        <div id="g2-feedback" class="hidden p-2.5 rounded-lg text-xs font-medium mb-3 animate-pop"></div>
+                        <div class="flex gap-2">
+                            <button onclick="checkGame2()" id="g2-check-btn" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">Comprobar Orden</button>
+                            <button onclick="nextGame2()" id="g2-next-btn" class="hidden flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Otro Reto →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- JUEGO 3: FÁBRICA DE CUBETAS (GROUP BY & HAVING)   -->
+                <!-- ================================================= -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Juego 3 • Agrupar (GROUP BY)</span>
+                            <span id="g3-status" class="text-xs font-bold text-slate-400">25 pts</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Fábrica de Cubetas</h3>
+                        <p class="text-xs text-slate-500 mb-3">Calcula el resultado de cada grupo y marca cuáles pasan el <code class="font-mono text-pink-600">HAVING</code>:</p>
+
+                        <div id="g3-query" class="code-block rounded-lg p-3 text-xs mb-3"></div>
+
+                        <!-- Datos crudos compactos -->
+                        <div id="g3-raw-data" class="flex flex-wrap gap-1.5 mb-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono"></div>
+
+                        <!-- Controles interactivos por cubeta -->
+                        <div id="g3-buckets" class="space-y-2 mb-3"></div>
+                    </div>
+
+                    <div>
+                        <div id="g3-feedback" class="hidden p-2.5 rounded-lg text-xs font-medium mb-3 animate-pop"></div>
+                        <div class="flex gap-2">
+                            <button onclick="checkGame3()" id="g3-check-btn" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Validar Grupos</button>
+                            <button onclick="nextGame3()" id="g3-next-btn" class="hidden flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Otro Reto →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- JUEGO 4: CONECTOR DE LLAVES (JOIN)                -->
+                <!-- ================================================= -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[11px] font-bold">Juego 4 • Unir (JOIN)</span>
+                            <span id="g4-status" class="text-xs font-bold text-slate-400">25 pts</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Conector de Llaves</h3>
+                        <p class="text-xs text-slate-500 mb-3">Observa las 2 tablas y haz clic en cada celda <code class="bg-slate-100 px-1 rounded">?</code> para elegir el valor correcto que devuelve el JOIN:</p>
+
+                        <div id="g4-query" class="code-block rounded-lg p-3 text-xs mb-3"></div>
+
+                        <!-- Mini tablas origen -->
+                        <div id="g4-sources" class="grid grid-cols-2 gap-2 mb-3 text-[11px] font-mono"></div>
+
+                        <!-- Tabla resultado interactiva -->
+                        <div class="overflow-hidden rounded-xl border border-slate-200 mb-3">
+                            <table class="w-full text-left text-xs font-mono">
+                                <thead class="bg-slate-100 text-slate-600 font-sans font-bold border-b border-slate-200" id="g4-res-head"></thead>
+                                <tbody id="g4-res-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div id="g4-feedback" class="hidden p-2.5 rounded-lg text-xs font-medium mb-3 animate-pop"></div>
+                        <div class="flex gap-2">
+                            <button onclick="checkGame4()" id="g4-check-btn" class="flex-1 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">Comprobar Unión</button>
+                            <button onclick="nextGame4()" id="g4-next-btn" class="hidden flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Otro Reto →</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        SQL Express • Guía Visual e Interactiva
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT DE DIAGRAMAS Y 4 MINI-JUEGOS                   -->
+    <!-- ========================================================= -->
+    <script>
+        lucide.createIcons();
+
+        // Progreso de lectura
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('scroll-progress').style.width = ((winScroll / height) * 100) + '%';
+        });
+
+        // Datos base para los diagramas superiores
+        const productosData = [
+            { id: 1, nombre: 'Laptop Pro 14', categoria: 'Tech', precio: 120 },
+            { id: 2, nombre: 'Mouse Óptico', categoria: 'Tech', precio: 25 },
+            { id: 3, nombre: 'Lámpara LED', categoria: 'Hogar', precio: 35 },
+            { id: 4, nombre: 'Audífonos Pro', categoria: 'Audio', precio: 75 },
+            { id: 5, nombre: 'Cafetera Express', categoria: 'Hogar', precio: 90 },
+            { id: 6, nombre: 'Parlante Mini', categoria: 'Audio', precio: 45 }
+        ];
+
+        // =========================================================
+        // DIAGRAMA 1: FILTRAR (WHERE)
+        // =========================================================
+        function applyFilter(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = btn.dataset.filter === type
+                    ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white transition'
+                    : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700 hover:border-indigo-400 transition';
+            });
+
+            let fn = () => true;
+            let sql = '<span class="text-slate-400 italic">-- Sin filtro</span>';
+
+            if (type === 'gt') { fn = p => p.precio > 50; sql = '<span class="sql-kw">WHERE</span> precio <span class="sql-op">&gt;</span> <span class="sql-num">50</span>'; }
+            if (type === 'eq') { fn = p => p.categoria === 'Tech'; sql = '<span class="sql-kw">WHERE</span> categoria <span class="sql-op">=</span> <span class="sql-str">\'Tech\'</span>'; }
+            if (type === 'like') { fn = p => p.nombre.includes('Pro'); sql = '<span class="sql-kw">WHERE</span> nombre <span class="sql-kw">LIKE</span> <span class="sql-str">\'%Pro%\'</span>'; }
+            if (type === 'in') { fn = p => ['Hogar', 'Audio'].includes(p.categoria); sql = '<span class="sql-kw">WHERE</span> categoria <span class="sql-kw">IN</span> (<span class="sql-str">\'Hogar\'</span>, <span class="sql-str">\'Audio\'</span>)'; }
+            if (type === 'between') { fn = p => p.precio >= 20 && p.precio <= 80; sql = '<span class="sql-kw">WHERE</span> precio <span class="sql-kw">BETWEEN</span> <span class="sql-num">20</span> <span class="sql-kw">AND</span> <span class="sql-num">80</span>'; }
+
+            document.getElementById('filter-sql-clause').innerHTML = sql;
+
+            const tbody = document.getElementById('filter-table-body');
+            let count = 0;
+            tbody.innerHTML = productosData.map(p => {
+                const ok = fn(p);
+                if (ok) count++;
+                return `
+                    <tr class="row-transition ${type === 'all' ? '' : (ok ? 'row-highlighted' : 'row-dimmed')}">
+                        <td class="py-2 px-3 font-mono text-slate-500">${p.id}</td>
+                        <td class="py-2 px-3 font-semibold text-slate-800">${p.nombre}</td>
+                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">${p.categoria}</span></td>
+                        <td class="py-2 px-3 font-mono font-bold">$${p.precio}</td>
+                        <td class="py-2 px-3 text-right text-xs font-bold">${ok ? '<span class="text-emerald-600">✓ Pasa</span>' : '<span class="text-slate-400">✕ Oculta</span>'}</td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('filter-count-badge').textContent = `${count} / 6 filas`;
+        }
+
+        // =========================================================
+        // DIAGRAMA 2: ORDENAR (ORDER BY & LIMIT)
+        // =========================================================
+        let sortCol = 'precio', sortDir = 'DESC', sortLimit = 6;
+
+        function updateSort(col, dir) {
+            sortCol = col; sortDir = dir;
+            document.querySelectorAll('.sort-btn').forEach(b => b.className = 'sort-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700');
+            document.getElementById(`sort-${col}-${dir}`).className = 'sort-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white';
+            renderSortView();
+        }
+
+        function updateLimit(lim) {
+            sortLimit = lim;
+            document.querySelectorAll('.limit-btn').forEach(b => b.className = 'limit-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white border border-slate-300 text-slate-700');
+            document.getElementById(`limit-${lim}`).className = 'limit-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-600 text-white';
+            renderSortView();
+        }
+
+        function renderSortView() {
+            document.getElementById('sort-sql-clause').innerHTML = `<span class="sql-kw">ORDER BY</span> ${sortCol} <span class="sql-kw">${sortDir}</span>`;
+            document.getElementById('limit-sql-clause').innerHTML = sortLimit < 6 ? `<br><span class="sql-kw">LIMIT</span> <span class="sql-num">${sortLimit}</span>` : '';
+
+            const sorted = [...productosData].sort((a, b) => {
+                if (typeof a[sortCol] === 'string') return sortDir === 'ASC' ? a[sortCol].localeCompare(b[sortCol]) : b[sortCol].localeCompare(a[sortCol]);
+                return sortDir === 'ASC' ? a[sortCol] - b[sortCol] : b[sortCol] - a[sortCol];
+            });
+
+            const container = document.getElementById('sort-cards-container');
+            container.innerHTML = sorted.map((p, idx) => {
+                const inside = idx < sortLimit;
+                const cutLine = (idx === sortLimit && sortLimit < 6)
+                    ? `<div class="flex items-center gap-2 py-1 text-[10px] font-mono font-bold text-rose-600 uppercase"><div class="h-px bg-rose-400 flex-1 border-dashed"></div><span>✂ Corte LIMIT ${sortLimit}</span><div class="h-px bg-rose-400 flex-1"></div></div>`
+                    : '';
+                return `
+                    ${cutLine}
+                    <div class="flex items-center justify-between px-3 py-2 rounded-lg border transition-all ${inside ? 'bg-white border-slate-200' : 'bg-slate-100 border-dashed border-slate-300 opacity-40'}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded text-[11px] font-mono font-bold flex items-center justify-center ${inside ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-500'}">${idx + 1}</span>
+                            <span class="font-semibold text-xs sm:text-sm text-slate-800">${p.nombre}</span>
+                        </div>
+                        <span class="font-mono font-bold text-xs sm:text-sm text-slate-900">$${p.precio}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // DIAGRAMA 3: AGRUPAR Y RESUMIR (GROUP BY & HAVING)
+        // =========================================================
+        let groupFn = 'COUNT';
+
+        function updateGroupDemo(fn) {
+            groupFn = fn;
+            document.querySelectorAll('.grp-btn').forEach(b => b.className = 'grp-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700');
+            document.getElementById(`grp-btn-${fn}`).className = 'grp-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-600 text-white';
+            renderGroupDiagram();
+        }
+
+        function renderGroupDiagram() {
+            const useHaving = document.getElementById('having-toggle').checked;
+            const styles = {
+                'Tech': 'bg-sky-50 border-sky-200 text-sky-900',
+                'Hogar': 'bg-amber-50 border-amber-200 text-amber-900',
+                'Audio': 'bg-purple-50 border-purple-200 text-purple-900'
+            };
+
+            document.getElementById('group-step-1').innerHTML = productosData.map(p => `
+                <div class="flex justify-between px-2 py-1 rounded border ${styles[p.categoria]}">
+                    <span>${p.categoria}</span><span class="font-bold">$${p.precio}</span>
+                </div>
+            `).join('');
+
+            const groups = { Tech: [], Hogar: [], Audio: [] };
+            productosData.forEach(p => groups[p.categoria].push(p));
+
+            let expr = '<span class="sql-fn">COUNT</span>(*)', alias = 'items', havingSql = '<span class="sql-kw">HAVING</span> <span class="sql-fn">COUNT</span>(*) <span class="sql-op">&gt;=</span> <span class="sql-num">2</span>';
+            let checkHaving = items => items.length >= 2;
+
+            if (groupFn === 'SUM') {
+                expr = '<span class="sql-fn">SUM</span>(precio)'; alias = 'total';
+                havingSql = '<span class="sql-kw">HAVING</span> <span class="sql-fn">SUM</span>(precio) <span class="sql-op">&gt;</span> <span class="sql-num">130</span>';
+                checkHaving = items => items.reduce((a, b) => a + b.precio, 0) > 130;
+            } else if (groupFn === 'AVG') {
+                expr = '<span class="sql-fn">AVG</span>(precio)'; alias = 'promedio';
+                havingSql = '<span class="sql-kw">HAVING</span> <span class="sql-fn">AVG</span>(precio) <span class="sql-op">&gt;</span> <span class="sql-num">65</span>';
+                checkHaving = items => (items.reduce((a, b) => a + b.precio, 0) / items.length) > 65;
+            }
+
+            document.getElementById('group-sql-display').innerHTML = `
+                <span class="sql-kw">SELECT</span> categoria, ${expr} <span class="sql-kw">AS</span> ${alias} <span class="sql-kw">FROM</span> productos <span class="sql-kw">GROUP BY</span> categoria${useHaving ? ` ${havingSql}` : ''};
+            `;
+
+            const s2 = document.getElementById('group-step-2');
+            const s3 = document.getElementById('group-step-3');
+            s2.innerHTML = ''; s3.innerHTML = '';
+
+            Object.entries(groups).forEach(([cat, items]) => {
+                const ok = !useHaving || checkHaving(items);
+                const val = groupFn === 'COUNT' ? `${items.length}` : groupFn === 'SUM' ? `$${items.reduce((a, b) => a + b.precio, 0)}` : `$${(items.reduce((a, b) => a + b.precio, 0) / items.length).toFixed(1)}`;
+                
+                s2.innerHTML += `
+                    <div class="px-2.5 py-1.5 rounded-lg border ${styles[cat]} flex justify-between items-center text-xs ${!ok ? 'opacity-35' : ''}">
+                        <span class="font-bold">${cat}</span>
+                        <span class="font-mono text-[11px]">[${items.map(i => '$' + i.precio).join(', ')}]</span>
+                    </div>
+                `;
+                if (ok) {
+                    s3.innerHTML += `
+                        <div class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 flex justify-between items-center text-xs animate-pop">
+                            <span class="font-bold text-slate-800">${cat}</span>
+                            <span class="font-mono font-extrabold text-emerald-700">${val}</span>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // =========================================================
+        // DIAGRAMA 4: UNIR TABLAS (JOINS)
+        // =========================================================
+        function selectJoin(type) {
+            document.querySelectorAll('.join-btn').forEach(b => b.className = 'join-btn px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-white border border-slate-300 text-slate-700 transition');
+            document.getElementById(`join-btn-${type}`).className = 'join-btn px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-purple-600 text-white transition';
+
+            const vL = document.getElementById('venn-left'), vR = document.getElementById('venn-right'), vC = document.getElementById('venn-center');
+            const exp = document.getElementById('join-explanation');
+            let rows = [];
+
+            if (type === 'INNER') {
+                vL.setAttribute('fill-opacity', '0.08'); vR.setAttribute('fill-opacity', '0.08'); vC.setAttribute('fill-opacity', '0.75'); vC.setAttribute('fill', '#7e22ce');
+                exp.textContent = 'Solo coincidencias exactas en ambas tablas.';
+                rows = [
+                    { c: 'Ana', p: '101', t: '$50', d: '✓ Coincide (id=1)', bg: '' },
+                    { c: 'Luis', p: '102', t: '$80', d: '✓ Coincide (id=2)', bg: '' }
+                ];
+            } else if (type === 'LEFT') {
+                vL.setAttribute('fill-opacity', '0.55'); vR.setAttribute('fill-opacity', '0.08'); vC.setAttribute('fill-opacity', '0.65'); vC.setAttribute('fill', '#7e22ce');
+                exp.textContent = 'Todos los Clientes (izq.) + sus pedidos si existen.';
+                rows = [
+                    { c: 'Ana', p: '101', t: '$50', d: '✓ Coincide', bg: '' },
+                    { c: 'Luis', p: '102', t: '$80', d: '✓ Coincide', bg: '' },
+                    { c: 'Sofía', p: 'NULL', t: 'NULL', d: 'Sin pedido → NULL', bg: 'bg-amber-50' }
+                ];
+            } else {
+                vL.setAttribute('fill-opacity', '0.08'); vR.setAttribute('fill-opacity', '0.55'); vC.setAttribute('fill-opacity', '0.65'); vC.setAttribute('fill', '#0284c7');
+                exp.textContent = 'Todos los Pedidos (der.) + el cliente si existe.';
+                rows = [
+                    { c: 'Ana', p: '101', t: '$50', d: '✓ Coincide', bg: '' },
+                    { c: 'Luis', p: '102', t: '$80', d: '✓ Coincide', bg: '' },
+                    { c: 'NULL', p: '103', t: '$30', d: 'Cliente 99 no existe → NULL', bg: 'bg-sky-50' }
+                ];
+            }
+
+            document.getElementById('join-sql-code').innerHTML = `
+                <span class="sql-kw">SELECT</span> Clientes.nombre, Pedidos.id, Pedidos.total <span class="sql-kw">FROM</span> Clientes <span class="sql-kw">${type} JOIN</span> Pedidos <span class="sql-kw">ON</span> Clientes.id <span class="sql-op">=</span> Pedidos.cli_id;
+            `;
+
+            document.getElementById('join-result-body').innerHTML = rows.map(r => `
+                <tr class="${r.bg}">
+                    <td class="py-2 px-3 ${r.c === 'NULL' ? 'text-rose-500 font-bold italic' : 'font-semibold'}">${r.c}</td>
+                    <td class="py-2 px-3 ${r.p === 'NULL' ? 'text-rose-500 font-bold italic' : ''}">${r.p}</td>
+                    <td class="py-2 px-3 ${r.t === 'NULL' ? 'text-rose-500 font-bold italic' : 'font-bold'}">${r.t}</td>
+                    <td class="py-2 px-3 font-sans text-slate-500">${r.d}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================
+        // SISTEMA DE PUNTUACIÓN GLOBAL DE LOS 4 JUEGOS
+        // =========================================================
+        const gameScores = { g1: 0, g2: 0, g3: 0, g4: 0 };
+
+        function updateGlobalScore() {
+            const total = gameScores.g1 + gameScores.g2 + gameScores.g3 + gameScores.g4;
+            document.getElementById('global-score').textContent = total;
+            document.getElementById('global-progress-bar').style.width = `${total}%`;
+        }
+
+        function resetAllGames() {
+            gameScores.g1 = 0; gameScores.g2 = 0; gameScores.g3 = 0; gameScores.g4 = 0;
+            updateGlobalScore();
+            ['g1', 'g2', 'g3', 'g4'].forEach(id => {
+                const st = document.getElementById(`${id}-status`);
+                st.textContent = '25 pts';
+                st.className = 'text-xs font-bold text-slate-400';
+            });
+            g1Idx = 0; initGame1();
+            g2Idx = 0; initGame2();
+            g3Idx = 0; initGame3();
+            g4Idx = 0; initGame4();
+        }
+
+        // =========================================================
+        // JUEGO 1: CAZADOR DE FILAS (WHERE)
+        // =========================================================
+        const g1Levels = [
+            {
+                query: "<span class='sql-kw'>SELECT</span> * <span class='sql-kw'>FROM</span> cursos <span class='sql-kw'>WHERE</span> nivel <span class='sql-op'>=</span> <span class='sql-str'>'Básico'</span> <span class='sql-kw'>AND</span> horas <span class='sql-op'>&gt;=</span> <span class='sql-num'>10</span>;",
+                rows: [
+                    { id: 1, curso: 'SQL Inicio', nivel: 'Básico', horas: 12, match: true },
+                    { id: 2, curso: 'Python Pro', nivel: 'Avanzado', horas: 20, match: false },
+                    { id: 3, curso: 'Git Rápido', nivel: 'Básico', horas: 6, match: false },
+                    { id: 4, curso: 'HTML & CSS', nivel: 'Básico', horas: 10, match: true }
+                ],
+                tip: "AND exige ambas condiciones: nivel 'Básico' y horas mayor o igual a 10 (incluye el 10)."
+            },
+            {
+                query: "<span class='sql-kw'>SELECT</span> * <span class='sql-kw'>FROM</span> cursos <span class='sql-kw'>WHERE</span> curso <span class='sql-kw'>LIKE</span> <span class='sql-str'>'%SQL%'</span> <span class='sql-kw'>OR</span> horas <span class='sql-op'>&lt;</span> <span class='sql-num'>8</span>;",
+                rows: [
+                    { id: 1, curso: 'SQL Inicio', nivel: 'Básico', horas: 12, match: true },
+                    { id: 2, curso: 'Python Pro', nivel: 'Avanzado', horas: 20, match: false },
+                    { id: 3, curso: 'Git Rápido', nivel: 'Básico', horas: 6, match: true },
+                    { id: 4, curso: 'NoSQL Datos', nivel: 'Medio', horas: 15, match: true }
+                ],
+                tip: "OR acepta la fila si contiene 'SQL' en cualquier parte ('%SQL%') o si tiene menos de 8 horas."
+            }
+        ];
+        let g1Idx = 0, g1Selected = new Set(), g1Locked = false;
+
+        function initGame1() {
+            const lvl = g1Levels[g1Idx];
+            g1Selected.clear(); g1Locked = false;
+            document.getElementById('g1-query').innerHTML = lvl.query;
+            document.getElementById('g1-feedback').classList.add('hidden');
+            document.getElementById('g1-check-btn').classList.remove('hidden');
+            document.getElementById('g1-next-btn').classList.add('hidden');
+            renderGame1Table();
+        }
+
+        function renderGame1Table() {
+            const lvl = g1Levels[g1Idx];
+            document.getElementById('g1-table').innerHTML = lvl.rows.map(r => {
+                const isSel = g1Selected.has(r.id);
+                return `
+                    <tr onclick="toggleG1Row(${r.id})" class="cursor-pointer transition ${isSel ? 'bg-sky-50 font-semibold' : 'hover:bg-slate-50'}">
+                        <td class="py-2 px-3">
+                            <span class="w-4 h-4 inline-flex items-center justify-center rounded border ${isSel ? 'bg-sky-600 border-sky-600 text-white' : 'border-slate-300 bg-white'} text-[10px]">${isSel ? '✓' : ''}</span>
+                        </td>
+                        <td class="py-2 px-3 text-slate-800">${r.curso}</td>
+                        <td class="py-2 px-3 text-slate-600">${r.nivel}</td>
+                        <td class="py-2 px-3 font-mono font-bold text-slate-800">${r.horas}h</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleG1Row(id) {
+            if (g1Locked) return;
+            if (g1Selected.has(id)) g1Selected.delete(id); else g1Selected.add(id);
+            renderGame1Table();
+        }
+
+        function checkGame1() {
+            const lvl = g1Levels[g1Idx];
+            const ok = lvl.rows.every(r => r.match === g1Selected.has(r.id));
+            const fb = document.getElementById('g1-feedback');
+            fb.classList.remove('hidden');
+
+            if (ok) {
+                g1Locked = true;
+                gameScores.g1 = 25; updateGlobalScore();
+                document.getElementById('g1-status').textContent = '✓ +25 pts';
+                document.getElementById('g1-status').className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-emerald-50 border border-emerald-200 text-emerald-900 animate-pop';
+                fb.innerHTML = `<strong>¡Exacto!</strong> ${lvl.tip}`;
+                document.getElementById('g1-check-btn').classList.add('hidden');
+                document.getElementById('g1-next-btn').classList.remove('hidden');
+            } else {
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-rose-50 border border-rose-200 text-rose-900 animate-pop';
+                fb.innerHTML = `<strong>Revisa bien:</strong> ${lvl.tip}`;
+            }
+        }
+
+        function nextGame1() {
+            g1Idx = (g1Idx + 1) % g1Levels.length;
+            initGame1();
+        }
+
+        // =========================================================
+        // JUEGO 2: ORDENA EL RANKING (ORDER BY & LIMIT)
+        // =========================================================
+        const g2Levels = [
+            {
+                query: "<span class='sql-kw'>SELECT</span> jugador, puntos <span class='sql-kw'>FROM</span> ranking <span class='sql-kw'>ORDER BY</span> puntos <span class='sql-kw'>DESC</span> <span class='sql-kw'>LIMIT</span> <span class='sql-num'>2</span>;",
+                items: [
+                    { name: 'Carlos', val: 450, display: '450 pts' },
+                    { name: 'Elena', val: 920, display: '920 pts' },
+                    { name: 'Mateo', val: 780, display: '780 pts' },
+                    { name: 'Valeria', val: 610, display: '610 pts' }
+                ],
+                expectedOrder: ['Elena', 'Mateo', 'Valeria', 'Carlos'],
+                limit: 2,
+                tip: "DESC ordena de mayor a menor (920, 780...) y LIMIT 2 deja solo los 2 primeros."
+            },
+            {
+                query: "<span class='sql-kw'>SELECT</span> producto, precio <span class='sql-kw'>FROM</span> tienda <span class='sql-kw'>ORDER BY</span> precio <span class='sql-kw'>ASC</span> <span class='sql-kw'>LIMIT</span> <span class='sql-num'>3</span>;",
+                items: [
+                    { name: 'Teclado', val: 60, display: '$60' },
+                    { name: 'Cable USB', val: 10, display: '$10' },
+                    { name: 'Monitor', val: 210, display: '$210' },
+                    { name: 'Funda', val: 25, display: '$25' }
+                ],
+                expectedOrder: ['Cable USB', 'Funda', 'Teclado', 'Monitor'],
+                limit: 3,
+                tip: "ASC ordena del más barato al más caro ($10, $25, $60) y LIMIT 3 recorta el último."
+            }
+        ];
+        let g2Idx = 0, g2CurrentList = [], g2Locked = false;
+
+        function initGame2() {
+            const lvl = g2Levels[g2Idx];
+            g2Locked = false;
+            g2CurrentList = [...lvl.items].sort(() => Math.random() - 0.5);
+            // Evitar que empiece ya resuelto
+            if (g2CurrentList.map(i => i.name).join() === lvl.expectedOrder.join()) g2CurrentList.reverse();
+
+            document.getElementById('g2-query').innerHTML = lvl.query;
+            document.getElementById('g2-feedback').classList.add('hidden');
+            document.getElementById('g2-check-btn').classList.remove('hidden');
+            document.getElementById('g2-next-btn').classList.add('hidden');
+            renderGame2Cards();
+        }
+
+        function renderGame2Cards() {
+            const lvl = g2Levels[g2Idx];
+            document.getElementById('g2-cards').innerHTML = g2CurrentList.map((item, idx) => {
+                const insideLimit = idx < lvl.limit;
+                const cutBanner = idx === lvl.limit
+                    ? `<div class="text-[10px] font-mono font-bold text-rose-600 text-center py-0.5 border-t border-dashed border-rose-300">✂ Límite LIMIT ${lvl.limit} (los de abajo quedan fuera)</div>`
+                    : '';
+                return `
+                    ${cutBanner}
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${insideLimit ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200 opacity-65'}">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded bg-white border border-slate-200 text-[11px] font-mono font-bold flex items-center justify-center text-slate-600">${idx + 1}</span>
+                            <span class="font-bold text-xs text-slate-800">${item.name}</span>
+                            <span class="font-mono text-xs text-slate-500">(${item.display})</span>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="moveG2(${idx}, -1)" ${idx === 0 || g2Locked ? 'disabled' : ''} class="w-6 h-6 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100 disabled:opacity-30">↑</button>
+                            <button onclick="moveG2(${idx}, 1)" ${idx === g2CurrentList.length - 1 || g2Locked ? 'disabled' : ''} class="w-6 h-6 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100 disabled:opacity-30">↓</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function moveG2(idx, dir) {
+            if (g2Locked) return;
+            const target = idx + dir;
+            if (target < 0 || target >= g2CurrentList.length) return;
+            [g2CurrentList[idx], g2CurrentList[target]] = [g2CurrentList[target], g2CurrentList[idx]];
+            renderGame2Cards();
+        }
+
+        function checkGame2() {
+            const lvl = g2Levels[g2Idx];
+            // Validamos al menos los elementos dentro del LIMIT y el orden completo
+            const userTop = g2CurrentList.slice(0, lvl.limit).map(i => i.name);
+            const expectedTop = lvl.expectedOrder.slice(0, lvl.limit);
+            const ok = userTop.every((val, i) => val === expectedTop[i]);
+
+            const fb = document.getElementById('g2-feedback');
+            fb.classList.remove('hidden');
+
+            if (ok) {
+                g2Locked = true;
+                gameScores.g2 = 25; updateGlobalScore();
+                document.getElementById('g2-status').textContent = '✓ +25 pts';
+                document.getElementById('g2-status').className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-emerald-50 border border-emerald-200 text-emerald-900 animate-pop';
+                fb.innerHTML = `<strong>¡Ordenado!</strong> ${lvl.tip}`;
+                document.getElementById('g2-check-btn').classList.add('hidden');
+                document.getElementById('g2-next-btn').classList.remove('hidden');
+            } else {
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-rose-50 border border-rose-200 text-rose-900 animate-pop';
+                fb.innerHTML = `<strong>Orden incorrecto:</strong> ${lvl.tip}`;
+            }
+        }
+
+        function nextGame2() {
+            g2Idx = (g2Idx + 1) % g2Levels.length;
+            initGame2();
+        }
+
+        // =========================================================
+        // JUEGO 3: FÁBRICA DE CUBETAS (GROUP BY & HAVING)
+        // =========================================================
+        const g3Levels = [
+            {
+                query: "<span class='sql-kw'>SELECT</span> zona, <span class='sql-fn'>SUM</span>(venta) <span class='sql-kw'>FROM</span> pedidos <span class='sql-kw'>GROUP BY</span> zona <span class='sql-kw'>HAVING</span> <span class='sql-fn'>SUM</span>(venta) <span class='sql-op'>&gt;</span> <span class='sql-num'>50</span>;",
+                raw: [
+                    { zona: 'Norte', venta: 30 }, { zona: 'Sur', venta: 20 },
+                    { zona: 'Norte', venta: 40 }, { zona: 'Sur', venta: 15 }
+                ],
+                step: 10,
+                groups: [
+                    { name: 'Norte', expectedVal: 70, passesHaving: true },
+                    { name: 'Sur', expectedVal: 35, passesHaving: false }
+                ],
+                tip: "Norte suma 30+40=70 (pasa HAVING > 50). Sur suma 20+15=35 (queda fuera)."
+            },
+            {
+                query: "<span class='sql-kw'>SELECT</span> tipo, <span class='sql-fn'>COUNT</span>(*) <span class='sql-kw'>FROM</span> tickets <span class='sql-kw'>GROUP BY</span> tipo <span class='sql-kw'>HAVING</span> <span class='sql-fn'>COUNT</span>(*) <span class='sql-op'>&gt;=</span> <span class='sql-num'>3</span>;",
+                raw: [
+                    { zona: 'Bug', venta: 1 }, { zona: 'Idea', venta: 1 },
+                    { zona: 'Bug', venta: 1 }, { zona: 'Bug', venta: 1 }
+                ],
+                step: 1,
+                groups: [
+                    { name: 'Bug', expectedVal: 3, passesHaving: true },
+                    { name: 'Idea', expectedVal: 1, passesHaving: false }
+                ],
+                tip: "Bug tiene 3 filas (pasa HAVING >= 3), mientras que Idea solo tiene 1 fila."
+            }
+        ];
+        let g3Idx = 0, g3State = [], g3Locked = false;
+
+        function initGame3() {
+            const lvl = g3Levels[g3Idx];
+            g3Locked = false;
+            g3State = lvl.groups.map(g => ({ name: g.name, val: 0, checked: true }));
+
+            document.getElementById('g3-query').innerHTML = lvl.query;
+            document.getElementById('g3-raw-data').innerHTML = lvl.raw.map(r => 
+                `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${r.zona}: ${lvl.step === 1 ? '1 fila' : '$' + r.venta}</span>`
+            ).join('');
+
+            document.getElementById('g3-feedback').classList.add('hidden');
+            document.getElementById('g3-check-btn').classList.remove('hidden');
+            document.getElementById('g3-next-btn').classList.add('hidden');
+            renderGame3Buckets();
+        }
+
+        function renderGame3Buckets() {
+            const lvl = g3Levels[g3Idx];
+            document.getElementById('g3-buckets').innerHTML = g3State.map((st, idx) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border ${st.checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200 opacity-60'}">
+                    <span class="font-bold text-xs text-slate-800 w-16">${st.name}</span>
+                    
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="adjG3Val(${idx}, -${lvl.step})" ${g3Locked ? 'disabled' : ''} class="w-6 h-6 rounded bg-white border border-slate-300 font-bold text-xs">-</button>
+                        <span class="font-mono font-extrabold text-xs w-12 text-center text-slate-900">${lvl.step === 1 ? st.val : '$' + st.val}</span>
+                        <button onclick="adjG3Val(${idx}, ${lvl.step})" ${g3Locked ? 'disabled' : ''} class="w-6 h-6 rounded bg-white border border-slate-300 font-bold text-xs">+</button>
+                    </div>
+
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" ${st.checked ? 'checked' : ''} ${g3Locked ? 'disabled' : ''} onchange="toggleG3Having(${idx})" class="rounded text-emerald-600">
+                        <span>Pasa HAVING</span>
+                    </label>
+                </div>
+            `).join('');
+        }
+
+        function adjG3Val(idx, delta) {
+            if (g3Locked) return;
+            g3State[idx].val = Math.max(0, g3State[idx].val + delta);
+            renderGame3Buckets();
+        }
+
+        function toggleG3Having(idx) {
+            if (g3Locked) return;
+            g3State[idx].checked = !g3State[idx].checked;
+            renderGame3Buckets();
+        }
+
+        function checkGame3() {
+            const lvl = g3Levels[g3Idx];
+            const ok = lvl.groups.every((g, i) => g3State[i].val === g.expectedVal && g3State[i].checked === g.passesHaving);
+            const fb = document.getElementById('g3-feedback');
+            fb.classList.remove('hidden');
+
+            if (ok) {
+                g3Locked = true;
+                gameScores.g3 = 25; updateGlobalScore();
+                document.getElementById('g3-status').textContent = '✓ +25 pts';
+                document.getElementById('g3-status').className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-emerald-50 border border-emerald-200 text-emerald-900 animate-pop';
+                fb.innerHTML = `<strong>¡Perfecto!</strong> ${lvl.tip}`;
+                document.getElementById('g3-check-btn').classList.add('hidden');
+                document.getElementById('g3-next-btn').classList.remove('hidden');
+            } else {
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-rose-50 border border-rose-200 text-rose-900 animate-pop';
+                fb.innerHTML = `<strong>Verifica tus cálculos o el HAVING:</strong> ${lvl.tip}`;
+            }
+        }
+
+        function nextGame3() {
+            g3Idx = (g3Idx + 1) % g3Levels.length;
+            initGame3();
+        }
+
+        // =========================================================
+        // JUEGO 4: CONECTOR DE LLAVES (JOIN)
+        // =========================================================
+        const g4Levels = [
+            {
+                query: "<span class='sql-kw'>SELECT</span> A.nombre, B.rol <span class='sql-kw'>FROM</span> A <span class='sql-kw'>LEFT JOIN</span> B <span class='sql-kw'>ON</span> A.id <span class='sql-op'>=</span> B.a_id;",
+                sourcesHtml: `
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="font-sans font-bold text-purple-700 mb-1">Tabla A</div>
+                        <div>id:1 | Leo</div>
+                        <div>id:2 | Mia</div>
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="font-sans font-bold text-sky-700 mb-1">Tabla B</div>
+                        <div>a_id:1 | Admin</div>
+                        <div>a_id:9 | Editor</div>
+                    </div>
+                `,
+                headers: ['A.nombre', 'B.rol'],
+                rows: [
+                    { fixed: 'Leo', options: ['Admin', 'Editor', 'NULL'], expected: 'Admin' },
+                    { fixed: 'Mia', options: ['Admin', 'Editor', 'NULL'], expected: 'NULL' }
+                ],
+                tip: "En LEFT JOIN, Mia (id:2) se mantiene en el resultado pero al no tener pareja en B recibe NULL."
+            },
+            {
+                query: "<span class='sql-kw'>SELECT</span> A.curso, B.nota <span class='sql-kw'>FROM</span> A <span class='sql-kw'>INNER JOIN</span> B <span class='sql-kw'>ON</span> A.id <span class='sql-op'>=</span> B.c_id;",
+                sourcesHtml: `
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="font-sans font-bold text-purple-700 mb-1">Tabla A</div>
+                        <div>id:10 | Mate</div>
+                        <div>id:20 | Arte</div>
+                    </div>
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                        <div class="font-sans font-bold text-sky-700 mb-1">Tabla B</div>
+                        <div>c_id:20 | 95</div>
+                        <div>c_id:30 | 88</div>
+                    </div>
+                `,
+                headers: ['A.curso (Única coincidencia)', 'B.nota'],
+                rows: [
+                    { fixed: 'Arte', options: ['95', '88', 'NULL'], expected: '95' }
+                ],
+                tip: "INNER JOIN solo conserva la coincidencia exacta (id:20 = c_id:20), cuya nota es 95."
+            }
+        ];
+        let g4Idx = 0, g4Choices = [], g4Locked = false;
+
+        function initGame4() {
+            const lvl = g4Levels[g4Idx];
+            g4Locked = false;
+            g4Choices = lvl.rows.map(() => 0); // índice en options
+
+            document.getElementById('g4-query').innerHTML = lvl.query;
+            document.getElementById('g4-sources').innerHTML = lvl.sourcesHtml;
+            document.getElementById('g4-res-head').innerHTML = `<tr>${lvl.headers.map(h => `<th class="py-2 px-3">${h}</th>`).join('')}</tr>`;
+
+            document.getElementById('g4-feedback').classList.add('hidden');
+            document.getElementById('g4-check-btn').classList.remove('hidden');
+            document.getElementById('g4-next-btn').classList.add('hidden');
+            renderGame4Result();
+        }
+
+        function renderGame4Result() {
+            const lvl = g4Levels[g4Idx];
+            document.getElementById('g4-res-body').innerHTML = lvl.rows.map((r, rIdx) => {
+                const chosenVal = r.options[g4Choices[rIdx]];
+                return `
+                    <tr>
+                        <td class="py-2 px-3 font-bold text-slate-800">${r.fixed}</td>
+                        <td class="py-2 px-3">
+                            <button onclick="cycleG4Option(${rIdx})" ${g4Locked ? 'disabled' : ''} class="px-3 py-1 rounded-lg border-2 border-dashed border-purple-400 bg-purple-50 hover:bg-purple-100 font-bold text-xs ${chosenVal === 'NULL' ? 'text-rose-600 italic' : 'text-purple-900'} transition">
+                                ${chosenVal} ↻
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function cycleG4Option(rIdx) {
+            if (g4Locked) return;
+            const optsLen = g4Levels[g4Idx].rows[rIdx].options.length;
+            g4Choices[rIdx] = (g4Choices[rIdx] + 1) % optsLen;
+            renderGame4Result();
+        }
+
+        function checkGame4() {
+            const lvl = g4Levels[g4Idx];
+            const ok = lvl.rows.every((r, i) => r.options[g4Choices[i]] === r.expected);
+            const fb = document.getElementById('g4-feedback');
+            fb.classList.remove('hidden');
+
+            if (ok) {
+                g4Locked = true;
+                gameScores.g4 = 25; updateGlobalScore();
+                document.getElementById('g4-status').textContent = '✓ +25 pts';
+                document.getElementById('g4-status').className = 'text-xs font-bold text-emerald-600';
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-emerald-50 border border-emerald-200 text-emerald-900 animate-pop';
+                fb.innerHTML = `<strong>¡Unión correcta!</strong> ${lvl.tip}`;
+                document.getElementById('g4-check-btn').classList.add('hidden');
+                document.getElementById('g4-next-btn').classList.remove('hidden');
+            } else {
+                fb.className = 'p-2.5 rounded-lg text-xs font-medium mb-3 bg-rose-50 border border-rose-200 text-rose-900 animate-pop';
+                fb.innerHTML = `<strong>Revisa las llaves:</strong> ${lvl.tip}`;
+            }
+        }
+
+        function nextGame4() {
+            g4Idx = (g4Idx + 1) % g4Levels.length;
+            initGame4();
+        }
+
+        // Arrancar todo al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            applyFilter('all');
+            renderSortView();
+            renderGroupDiagram();
+            selectJoin('INNER');
+            initGame1();
+            initGame2();
+            initGame3();
+            initGame4();
+        });
+    </script>
+</body>
+</html>
