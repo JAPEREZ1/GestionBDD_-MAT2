@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>SQL desde cero — Guía de estudio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #131c30;
+      --panel-light: #1a2740;
+      --text: #edf3ff;
+      --muted: #9dacbf;
+      --line: #2b3a55;
+      --cyan: #66e3d2;
+      --blue: #8caaff;
+      --yellow: #ffd477;
+      --pink: #f39acb;
+      --green: #83e1a3;
+      --red: #ff8e9b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, #1a2e4a 0, transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--cyan); }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    code, pre, .mono { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
+    code { color: #a7f3e8; }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      border-bottom: 1px solid #ffffff12;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: .02em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 36px; height: 36px;
+      border-radius: 11px; background: #66e3d21a; color: var(--cyan);
+      border: 1px solid #66e3d244; font: 800 13px "Cascadia Code", monospace;
+    }
+    .topbar a { text-decoration: none; color: var(--muted); font-size: .9rem; }
+    .hero { padding: 74px 0 52px; max-width: 800px; }
+    .eyebrow { color: var(--cyan); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.03; letter-spacing: -.055em; margin: 13px 0 20px; }
+    h1 span { color: var(--cyan); }
+    .hero p { color: var(--muted); font-size: 1.14rem; max-width: 700px; }
+    .hero-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 25px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 0; border-radius: 10px; padding: 11px 17px;
+      color: #08131d; background: var(--cyan); font-weight: 800; text-decoration: none;
+    }
+    .button.secondary { background: var(--panel-light); color: var(--text); border: 1px solid var(--line); }
+    .hero-note { color: var(--muted); font-size: .88rem; }
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px; align-items: start; }
+    .toc {
+      position: sticky; top: 20px; padding: 18px 15px; border: 1px solid var(--line);
+      background: #111a2bcf; border-radius: 14px; margin-bottom: 30px;
+    }
+    .toc strong { display: block; margin: 0 8px 8px; font-size: .82rem; }
+    .toc a { display: block; padding: 6px 8px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: .87rem; }
+    .toc a:hover { background: var(--panel-light); color: var(--text); }
+    main { min-width: 0; }
+    section { scroll-margin-top: 24px; padding: 8px 0 35px; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; letter-spacing: -.035em; margin: 0 0 10px; }
+    h3 { margin: 0 0 9px; font-size: 1.13rem; }
+    .lead { color: var(--muted); margin: 0 0 21px; max-width: 780px; }
+    .card, .diagram, .game {
+      border: 1px solid var(--line); border-radius: 15px; background: var(--panel);
+      padding: 21px; margin: 15px 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .mini { background: var(--panel-light); border: 1px solid var(--line); border-radius: 12px; padding: 15px; }
+    .mini p, .card p { margin: 6px 0 0; color: var(--muted); }
+    .tag { display: inline-block; font-size: .75rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: #66e3d218; color: var(--cyan); }
+    .tag.blue { color: var(--blue); background: #8caaff1a; }
+    .tag.yellow { color: var(--yellow); background: #ffd4771a; }
+    .tag.pink { color: var(--pink); background: #f39acb1a; }
+    pre {
+      overflow-x: auto; margin: 14px 0 0; padding: 17px 18px;
+      border-radius: 11px; border: 1px solid #2e405b; background: #0a1120;
+      color: #d7e5ff; font-size: .9rem; line-height: 1.7;
+    }
+    .kw { color: #82aaff; } .fn { color: #ffd477; } .str { color: #83e1a3; } .comment { color: #7889a1; }
+    .diagram { overflow: hidden; }
+    .diagram-title { font-weight: 800; margin-bottom: 12px; }
+    .flow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; }
+    .flow-box {
+      border: 1px solid #66e3d255; background: #66e3d20d; border-radius: 11px;
+      min-width: 125px; padding: 12px; text-align: center;
+    }
+    .flow-box b { display: block; color: var(--cyan); }
+    .arrow { color: var(--muted); font-size: 1.4rem; }
+    .tables { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .db-table { border: 1px solid #8caaff66; border-radius: 10px; overflow: hidden; min-width: 205px; background: #0b1322; }
+    .db-table b { display: block; padding: 7px 12px; background: #8caaff19; color: var(--blue); }
+    .db-table div { padding: 4px 12px; border-top: 1px solid #ffffff0b; font: .82rem "Cascadia Code", monospace; color: #c6d3e8; }
+    .db-table .pk { color: var(--yellow); }
+    .db-table .fk { color: var(--pink); }
+    .relation { align-self: center; color: var(--yellow); font-size: .83rem; text-align: center; }
+    .note { border-left: 3px solid var(--yellow); padding: 10px 14px; margin: 16px 0; color: var(--muted); background: #ffd4770b; border-radius: 0 8px 8px 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 570px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { color: var(--cyan); font-size: .86rem; }
+    td { color: var(--muted); font-size: .9rem; }
+    .game { border-color: #66e3d244; background: linear-gradient(145deg, #142239, #111a2b 70%); }
+    .game-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .score { white-space: nowrap; color: var(--cyan); font: 750 .9rem "Cascadia Code", monospace; }
+    .question { font-size: 1.14rem; font-weight: 750; margin: 15px 0; }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .option, .tile {
+      text-align: left; border: 1px solid var(--line); color: var(--text);
+      background: #0d1627; border-radius: 9px; padding: 10px 12px;
+    }
+    .option:hover, .tile:hover { border-color: var(--cyan); }
+    .option:disabled { cursor: default; opacity: .8; }
+    .feedback { min-height: 28px; margin: 11px 0 0; color: var(--muted); }
+    .feedback.good { color: var(--green); } .feedback.bad { color: var(--red); }
+    .game-controls { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .tile-list { display: grid; gap: 8px; margin: 14px 0; }
+    .tile { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tile[aria-pressed="true"] { border-color: var(--cyan); background: #66e3d214; }
+    .tile small { color: var(--muted); }
+    .tile code { overflow-x: auto; }
+    .inline-label { color: var(--muted); font-size: .9rem; }
+    select { background: #0d1627; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    footer { border-top: 1px solid var(--line); padding: 25px 0 40px; margin-top: 25px; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; gap: 0; }
+      .toc { position: static; display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
+      .toc strong { display: none; }
+      .toc a { white-space: nowrap; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 24px, 1120px); }
+      .hero { padding: 49px 0 36px; }
+      .grid-2, .options { grid-template-columns: 1fr; }
+      .card, .diagram, .game { padding: 16px; }
+      .game-head { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <div class="brand"><span class="brand-mark">SQL</span> Cuaderno de bases de datos</div>
+    <a href="#juegos">Practicar ↓</a>
+  </header>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Guía universitaria · Fundamentos y práctica</div>
+      <h1>Aprende SQL.<br><span>Piensa en datos.</span></h1>
+      <p>Un recorrido visual por las bases de datos relacionales, las consultas SQL y las buenas prácticas. Estudia los conceptos y termina con dos juegos interactivos.</p>
+      <div class="hero-actions">
+        <a class="button" href="#fundamentos">Comenzar la guía <span aria-hidden="true">→</span></a>
+        <span class="hero-note">Lectura: 15–20 min · Sin instalación</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <nav class="toc" aria-label="Contenido de la guía">
+        <strong>En esta guía</strong>
+        <a href="#fundamentos">01 · Fundamentos</a>
+        <a href="#modelo">02 · Modelo relacional</a>
+        <a href="#consultas">03 · Consultas</a>
+        <a href="#joins">04 · Relaciones y JOIN</a>
+        <a href="#datos">05 · Modificar datos</a>
+        <a href="#buenas-practicas">06 · Buenas prácticas</a>
+        <a href="#juegos">07 · Juegos</a>
+      </nav>
+
+      <main>
+        <section id="fundamentos">
+          <div class="eyebrow">01 · Conceptos esenciales</div>
+          <h2>¿Qué es SQL?</h2>
+          <p class="lead">SQL (Structured Query Language) es el lenguaje estándar para definir, consultar y modificar datos en sistemas de bases de datos relacionales como PostgreSQL, MySQL, SQLite y SQL Server.</p>
+          <div class="grid-3">
+            <article class="mini"><span class="tag">Relacional</span><h3 style="margin-top:10px">Datos conectados</h3><p>Organiza información en tablas y relaciona registros mediante claves.</p></article>
+            <article class="mini"><span class="tag blue">Declarativo</span><h3 style="margin-top:10px">Describe el resultado</h3><p>Indicas qué datos necesitas; el motor decide cómo obtenerlos.</p></article>
+            <article class="mini"><span class="tag yellow">Estándar</span><h3 style="margin-top:10px">Dialecto según motor</h3><p>La base es común, aunque cada sistema añade funciones y sintaxis propias.</p></article>
+          </div>
+          <div class="diagram" role="img" aria-label="Flujo de una consulta SQL: persona, consulta, motor de base de datos, resultado">
+            <div class="diagram-title">El viaje de una consulta</div>
+            <div class="flow">
+              <div class="flow-box"><b>1. Solicitud</b>¿Qué necesito?</div><span class="arrow" aria-hidden="true">→</span>
+              <div class="flow-box"><b>2. SQL</b>Escribo la consulta</div><span class="arrow" aria-hidden="true">→</span>
+              <div class="flow-box"><b>3. Motor</b>Interpreta y ejecuta</div><span class="arrow" aria-hidden="true">→</span>
+              <div class="flow-box"><b>4. Resultado</b>Filas o cambios</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="modelo">
+          <div class="eyebrow">02 · Estructura de la información</div>
+          <h2>El modelo relacional</h2>
+          <p class="lead">Una tabla representa una entidad. Cada fila es un registro y cada columna, un atributo. Las claves mantienen la identidad y las relaciones entre registros.</p>
+          <div class="diagram" role="img" aria-label="Diagrama de las tablas estudiantes y cursos relacionadas por curso_id">
+            <div class="diagram-title">Ejemplo: estudiantes inscritos en cursos</div>
+            <div class="tables">
+              <div class="db-table">
+                <b>estudiantes</b>
+                <div><span class="pk">PK</span> id</div><div>nombre</div><div><span class="fk">FK</span> curso_id</div>
+              </div>
+              <div class="relation">muchos → uno<br>curso_id</div>
+              <div class="db-table">
+                <b>cursos</b>
+                <div><span class="pk">PK</span> id</div><div>titulo</div><div>creditos</div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <article class="card"><h3>Claves</h3><p><code>PRIMARY KEY</code> identifica de forma única cada fila. <code>FOREIGN KEY</code> referencia una clave de otra tabla y ayuda a mantener la integridad referencial.</p></article>
+            <article class="card"><h3>Tipos de datos comunes</h3><p><code>INTEGER</code> (enteros), <code>VARCHAR(n)</code> (texto), <code>DATE</code> (fecha), <code>DECIMAL(p,s)</code> (precisión fija) y <code>BOOLEAN</code> (verdadero/falso).</p></article>
+          </div>
+          <div class="note"><strong>Diseño:</strong> evita guardar listas o datos repetidos dentro de una sola columna. Divide entidades y relaciónalas con claves; esto reduce inconsistencias.</div>
+        </section>
+
+        <section id="consultas">
+          <div class="eyebrow">03 · Leer datos</div>
+          <h2>Construir una consulta SELECT</h2>
+          <p class="lead">Una consulta puede filtrar, agrupar, resumir y ordenar. El orden de escritura de las cláusulas importa.</p>
+          <pre aria-label="Ejemplo de consulta SELECT"><code><span class="kw">SELECT</span> curso_id, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_estudiantes
+<span class="kw">FROM</span> estudiantes
+<span class="kw">WHERE</span> activo = <span class="kw">TRUE</span>
+<span class="kw">GROUP BY</span> curso_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= 10
+<span class="kw">ORDER BY</span> total_estudiantes <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 5;</code></pre>
+          <div class="diagram" role="img" aria-label="Orden lógico de evaluación: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT">
+            <div class="diagram-title">Orden lógico de evaluación (simplificado)</div>
+            <div class="flow">
+              <div class="flow-box"><b>FROM</b>tablas</div><span class="arrow">→</span>
+              <div class="flow-box"><b>WHERE</b>filas</div><span class="arrow">→</span>
+              <div class="flow-box"><b>GROUP BY</b>grupos</div><span class="arrow">→</span>
+              <div class="flow-box"><b>HAVING</b>grupos</div><span class="arrow">→</span>
+              <div class="flow-box"><b>SELECT</b>columnas</div><span class="arrow">→</span>
+              <div class="flow-box"><b>ORDER BY</b>orden</div><span class="arrow">→</span>
+              <div class="flow-box"><b>LIMIT</b>cantidad</div>
+            </div>
+          </div>
+          <div class="table-wrap card">
+            <table>
+              <thead><tr><th>Cláusula</th><th>Propósito</th><th>Ejemplo</th></tr></thead>
+              <tbody>
+                <tr><td><code>WHERE</code></td><td>Filtra filas antes de agrupar</td><td><code>WHERE nota &gt;= 60</code></td></tr>
+                <tr><td><code>GROUP BY</code></td><td>Agrupa filas para calcular agregados</td><td><code>GROUP BY curso_id</code></td></tr>
+                <tr><td><code>HAVING</code></td><td>Filtra grupos después de agregar</td><td><code>HAVING COUNT(*) &gt; 2</code></td></tr>
+                <tr><td><code>ORDER BY</code></td><td>Ordena el resultado; <code>DESC</code> invierte</td><td><code>ORDER BY fecha DESC</code></td></tr>
+                <tr><td><code>LIMIT</code></td><td>Limita filas devueltas (sintaxis varía)</td><td><code>LIMIT 10</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lead"><strong>Funciones agregadas:</strong> <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> y <code>MAX</code>. En general, las columnas seleccionadas que no tienen una agregación deben aparecer en <code>GROUP BY</code>.</p>
+        </section>
+
+        <section id="joins">
+          <div class="eyebrow">04 · Combinar tablas</div>
+          <h2>Relaciones y JOIN</h2>
+          <p class="lead">Un <code>JOIN</code> combina filas de tablas relacionadas mediante una condición, normalmente la igualdad entre una clave foránea y una primaria.</p>
+          <pre><code><span class="kw">SELECT</span> e.nombre, c.titulo
+<span class="kw">FROM</span> estudiantes <span class="kw">AS</span> e
+<span class="kw">JOIN</span> cursos <span class="kw">AS</span> c <span class="kw">ON</span> e.curso_id = c.id;</code></pre>
+          <div class="grid-2">
+            <article class="mini"><span class="tag">INNER JOIN</span><p>Solo devuelve las filas que tienen coincidencia en ambas tablas.</p></article>
+            <article class="mini"><span class="tag blue">LEFT JOIN</span><p>Devuelve todas las filas de la tabla izquierda y las coincidencias de la derecha; si no existen, aparecen valores <code>NULL</code>.</p></article>
+          </div>
+          <div class="note"><strong>Atención:</strong> una condición <code>ON</code> equivocada puede multiplicar filas. Comprueba las claves de relación y valida el resultado con datos pequeños.</div>
+        </section>
+
+        <section id="datos">
+          <div class="eyebrow">05 · Definir y modificar</div>
+          <h2>Las familias de comandos</h2>
+          <div class="grid-2">
+            <article class="card"><span class="tag blue">DDL</span><h3 style="margin-top:9px">Definición</h3><p>Crea o cambia estructuras: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>.</p></article>
+            <article class="card"><span class="tag">DML</span><h3 style="margin-top:9px">Manipulación</h3><p>Lee o modifica filas: <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>.</p></article>
+            <article class="card"><span class="tag yellow">DCL</span><h3 style="margin-top:9px">Permisos</h3><p>Gestiona privilegios: <code>GRANT</code> y <code>REVOKE</code> (según el motor).</p></article>
+            <article class="card"><span class="tag pink">TCL</span><h3 style="margin-top:9px">Transacciones</h3><p>Controla cambios atómicos: <code>BEGIN</code>, <code>COMMIT</code> y <code>ROLLBACK</code>.</p></article>
+          </div>
+          <pre><code><span class="kw">INSERT INTO</span> estudiantes (id, nombre, curso_id) <span class="kw">VALUES</span> (101, <span class="str">'Lucía'</span>, 7);
+<span class="kw">UPDATE</span> estudiantes <span class="kw">SET</span> nombre = <span class="str">'Lucía R.'</span> <span class="kw">WHERE</span> id = 101;
+<span class="kw">DELETE FROM</span> estudiantes <span class="kw">WHERE</span> id = 101;</code></pre>
+          <div class="note"><strong>Regla de seguridad operacional:</strong> antes de ejecutar <code>UPDATE</code> o <code>DELETE</code>, verifica el filtro con un <code>SELECT</code>. Sin <code>WHERE</code>, se pueden modificar o borrar todas las filas.</div>
+          <p class="lead"><strong>Transacciones:</strong> agrupan operaciones para que se confirmen juntas o se reviertan. La propiedad ACID describe atomicidad, consistencia, aislamiento y durabilidad; el comportamiento exacto depende de la base de datos.</p>
+        </section>
+
+        <section id="buenas-practicas">
+          <div class="eyebrow">06 · Escribir SQL confiable</div>
+          <h2>Buenas prácticas y errores comunes</h2>
+          <div class="grid-2">
+            <article class="mini"><h3>Prefiere nombres explícitos</h3><p>Escribe las columnas necesarias en vez de <code>SELECT *</code>; la consulta comunica su intención y evita traer datos innecesarios.</p></article>
+            <article class="mini"><h3>Usa parámetros</h3><p>En aplicaciones, enlaza valores con consultas parametrizadas. No construyas SQL concatenando entradas de usuario.</p></article>
+            <article class="mini"><h3>Entiende NULL</h3><p><code>NULL</code> representa ausencia o valor desconocido. Usa <code>IS NULL</code> / <code>IS NOT NULL</code>, no <code>= NULL</code>.</p></article>
+            <article class="mini"><h3>Revisa el resultado</h3><p>Prueba filtros, cardinalidad de los joins y casos límite. Usa el planificador del motor para investigar consultas lentas.</p></article>
+          </div>
+          <div class="card">
+            <h3>Mini resumen</h3>
+            <p>Piensa primero en las tablas y su relación → filtra con <code>WHERE</code> → agrupa si necesitas agregados → filtra grupos con <code>HAVING</code> → elige, ordena y limita el resultado. Para modificar datos, comprueba el alcance y considera usar una transacción.</p>
+          </div>
+        </section>
+
+        <section id="juegos">
+          <div class="eyebrow">07 · Recuperación activa</div>
+          <h2>Juega para comprobar lo aprendido</h2>
+          <p class="lead">Responde sin mirar arriba. La puntuación se conserva mientras la página permanezca abierta.</p>
+
+          <div class="game" id="quiz-game">
+            <div class="game-head">
+              <div><span class="tag">Juego 1 · Reto rápido</span><h3 style="margin-top:10px">¿Qué herramienta SQL usarías?</h3></div>
+              <div class="score" id="quiz-score" aria-live="polite">Puntos: 0 / 0</div>
+            </div>
+            <div class="question" id="quiz-question" aria-live="polite"></div>
+            <div class="options" id="quiz-options"></div>
+            <div class="feedback" id="quiz-feedback" aria-live="polite"></div>
+            <div class="game-controls"><button class="button secondary" id="quiz-next" type="button" disabled>Siguiente pregunta →</button><button class="button secondary" id="quiz-reset" type="button">Reiniciar</button></div>
+          </div>
+
+          <div class="game" id="builder-game">
+            <div class="game-head">
+              <div><span class="tag blue">Juego 2 · Constructor</span><h3 style="margin-top:10px">Ordena las cláusulas</h3></div>
+              <div class="score" id="builder-round">Reto 1</div>
+            </div>
+            <p class="lead" style="margin-bottom:8px">Selecciona las piezas en el orden de escritura correcto para obtener los nombres de estudiantes activos, ordenados alfabéticamente. Toca una pieza para añadirla a tu respuesta.</p>
+            <div class="tile-list" id="builder-tiles"></div>
+            <div class="card" style="margin-bottom:10px">
+              <strong>Tu consulta:</strong>
+              <pre style="margin-top:8px"><code id="builder-answer">Selecciona una cláusula…</code></pre>
+            </div>
+            <div class="game-controls">
+              <button class="button" id="builder-check" type="button">Comprobar orden</button>
+              <button class="button secondary" id="builder-undo" type="button">Deshacer última</button>
+              <button class="button secondary" id="builder-reset" type="button">Reiniciar reto</button>
+            </div>
+            <div class="feedback" id="builder-feedback" aria-live="polite"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer>Guía de estudio de SQL · Contenido educativo independiente. La sintaxis puede variar según el motor de base de datos.</footer>
+  </div>
+
+  <script>
+    "use strict";
+    const quizQuestions = [
+      { question: "¿Qué cláusula filtra filas antes de agrupar?", options: ["WHERE", "HAVING", "ORDER BY", "GROUP BY"], answer: "WHERE", explanation: "WHERE se aplica a las filas antes de GROUP BY." },
+      { question: "¿Qué comando agrega una fila nueva?", options: ["INSERT", "ALTER", "UPDATE", "CREATE"], answer: "INSERT", explanation: "INSERT añade registros a una tabla." },
+      { question: "¿Qué JOIN conserva todas las filas de la tabla izquierda?", options: ["LEFT JOIN", "INNER JOIN", "CROSS JOIN", "SELF JOIN"], answer: "LEFT JOIN", explanation: "LEFT JOIN conserva las filas de la tabla izquierda, aunque no haya coincidencia." },
+      { question: "¿Cómo se comprueba correctamente si una columna está vacía (NULL)?", options: ["IS NULL", "= NULL", "EQUALS NULL", "WHERE NULL"], answer: "IS NULL", explanation: "NULL se comprueba con IS NULL, no con el operador de igualdad." },
+      { question: "¿Qué instrucción revierte los cambios pendientes de una transacción?", options: ["ROLLBACK", "COMMIT", "REVOKE", "DROP"], answer: "ROLLBACK", explanation: "ROLLBACK deshace los cambios no confirmados de la transacción." },
+      { question: "¿Qué cláusula filtra grupos después de una agregación?", options: ["HAVING", "WHERE", "LIMIT", "ON"], answer: "HAVING", explanation: "HAVING filtra grupos, por ejemplo HAVING COUNT(*) > 2." }
+    ];
+    let quizOrder = [];
+    let quizIndex = 0;
+    let quizCorrect = 0;
+    let quizAnswered = 0;
+
+    function shuffle(items) {
+      const result = items.slice();
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+    function updateQuizScore() {
+      document.getElementById("quiz-score").textContent = `Puntos: ${quizCorrect} / ${quizAnswered}`;
+    }
+    function showQuestion() {
+      const question = quizQuestions[quizOrder[quizIndex]];
+      document.getElementById("quiz-question").textContent = `${quizIndex + 1}. ${question.question}`;
+      document.getElementById("quiz-feedback").textContent = "";
+      document.getElementById("quiz-feedback").className = "feedback";
+      document.getElementById("quiz-next").disabled = true;
+      const options = document.getElementById("quiz-options");
+      options.replaceChildren();
+      shuffle(question.options).forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.textContent = option;
+        button.addEventListener("click", () => answerQuestion(button, option, question));
+        options.append(button);
+      });
+    }
+    function answerQuestion(selectedButton, answer, question) {
+      const buttons = document.querySelectorAll("#quiz-options button");
+      buttons.forEach((button) => { button.disabled = true; });
+      quizAnswered++;
+      const feedback = document.getElementById("quiz-feedback");
+      if (answer === question.answer) {
+        quizCorrect++;
+        selectedButton.style.borderColor = "var(--green)";
+        feedback.textContent = `¡Correcto! ${question.explanation}`;
+        feedback.className = "feedback good";
+      } else {
+        selectedButton.style.borderColor = "var(--red)";
+        feedback.textContent = `No exactamente. ${question.explanation}`;
+        feedback.className = "feedback bad";
+      }
+      updateQuizScore();
+      const next = document.getElementById("quiz-next");
+      next.disabled = false;
+      next.textContent = quizIndex === quizOrder.length - 1 ? "Ver resultado →" : "Siguiente pregunta →";
+    }
+    function startQuiz() {
+      quizOrder = shuffle(quizQuestions.map((_, index) => index));
+      quizIndex = 0;
+      quizCorrect = 0;
+      quizAnswered = 0;
+      updateQuizScore();
+      showQuestion();
+    }
+    document.getElementById("quiz-next").addEventListener("click", () => {
+      if (quizIndex < quizOrder.length - 1) {
+        quizIndex++;
+        showQuestion();
+      } else {
+        document.getElementById("quiz-question").textContent = `Ronda terminada: ${quizCorrect} de ${quizAnswered} respuestas correctas.`;
+        document.getElementById("quiz-options").replaceChildren();
+        document.getElementById("quiz-feedback").textContent = "Pulsa «Reiniciar» para jugar otra ronda.";
+        document.getElementById("quiz-next").disabled = true;
+      }
+    });
+    document.getElementById("quiz-reset").addEventListener("click", startQuiz);
+
+    const queryPieces = [
+      { id: "select", sql: "SELECT nombre", label: "Elegir la columna nombre" },
+      { id: "from", sql: "FROM estudiantes", label: "Indicar la tabla estudiantes" },
+      { id: "where", sql: "WHERE activo = TRUE", label: "Filtrar estudiantes activos" },
+      { id: "order", sql: "ORDER BY nombre ASC;", label: "Ordenar por nombre" },
+      { id: "having", sql: "HAVING COUNT(*) > 1", label: "Filtrar grupos por cantidad" },
+      { id: "limit", sql: "LIMIT 10;", label: "Limitar el resultado" }
+    ];
+    const expectedOrder = ["select", "from", "where", "order"];
+    let selectedPieces = [];
+    let builderComplete = false;
+
+    function renderBuilder() {
+      const container = document.getElementById("builder-tiles");
+      container.replaceChildren();
+      shuffle(queryPieces).forEach((piece) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tile";
+        button.setAttribute("aria-pressed", String(selectedPieces.includes(piece.id)));
+        button.disabled = selectedPieces.includes(piece.id) || builderComplete;
+        const code = document.createElement("code");
+        code.textContent = piece.sql;
+        const hint = document.createElement("small");
+        hint.textContent = piece.label;
+        button.append(code, hint);
+        button.addEventListener("click", () => {
+          if (!selectedPieces.includes(piece.id) && !builderComplete) {
+            selectedPieces.push(piece.id);
+            renderAnswer();
+            renderBuilder();
+          }
+        });
+        container.append(button);
+      });
+      document.getElementById("builder-round").textContent = builderComplete ? "Reto completado ✓" : "Reto 1";
+    }
+    function renderAnswer() {
+      const answer = document.getElementById("builder-answer");
+      answer.textContent = selectedPieces.length
+        ? selectedPieces.map((id) => queryPieces.find((piece) => piece.id === id).sql).join("\n")
+        : "Selecciona una cláusula…";
+    }
+    function resetBuilder() {
+      selectedPieces = [];
+      builderComplete = false;
+      document.getElementById("builder-feedback").textContent = "";
+      document.getElementById("builder-feedback").className = "feedback";
+      document.getElementById("builder-check").disabled = false;
+      renderAnswer();
+      renderBuilder();
+    }
+    document.getElementById("builder-check").addEventListener("click", () => {
+      const feedback = document.getElementById("builder-feedback");
+      if (selectedPieces.length !== expectedOrder.length) {
+        feedback.textContent = "Elige las cuatro cláusulas que necesitas para esta consulta.";
+        feedback.className = "feedback bad";
+      } else if (selectedPieces.every((id, index) => id === expectedOrder[index])) {
+        feedback.textContent = "¡Consulta correcta! SELECT → FROM → WHERE → ORDER BY.";
+        feedback.className = "feedback good";
+        builderComplete = true;
+        document.getElementById("builder-check").disabled = true;
+        renderBuilder();
+      } else {
+        feedback.textContent = "Ese orden no funciona para esta consulta. Recuerda: SELECT, FROM, WHERE y luego ORDER BY.";
+        feedback.className = "feedback bad";
+      }
+    });
+    document.getElementById("builder-undo").addEventListener("click", () => {
+      if (builderComplete) return;
+      selectedPieces.pop();
+      document.getElementById("builder-feedback").textContent = "";
+      document.getElementById("builder-feedback").className = "feedback";
+      renderAnswer();
+      renderBuilder();
+    });
+    document.getElementById("builder-reset").addEventListener("click", resetBuilder);
+
+    startQuiz();
+    renderBuilder();
+  </script>
+</body>
+</html>
