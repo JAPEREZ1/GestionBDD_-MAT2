@@ -1148,7 +1148,7 @@
       checkBtn.onclick = () => {
         if (locked) return;
         clearBtn.style.display = "none";
-        checkBtn.style.display = "none";
+        // checkBtn.style.di{{splay = "none";
         const userSeq = builtTokens.map(i => i.text);
         const isRight = JSON.stringify(userSeq) === JSON.stringify(ch.correctOrder);
         syncZone();
