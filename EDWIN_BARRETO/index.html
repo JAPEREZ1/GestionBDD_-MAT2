@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Visual e Interactiva de SQL</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-pink: #ec4899;
+      --code-bg: #0b1120;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    section {
+      margin-bottom: 4rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-num {
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.85rem;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* SECCIÓN 1: TARJETAS */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-accent, var(--primary));
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-icon {
+      font-size: 1.3rem;
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .kw {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--card-accent, var(--primary));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    .bullets li::before {
+      content: "▸ ";
+      color: var(--card-accent, var(--primary));
+      font-weight: bold;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-top: auto;
+    }
+
+    .sql-kw {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .sql-fn {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .sql-str {
+      color: #22c55e;
+    }
+
+    /* SECCIÓN 2: DIAGRAMAS */
+    .diagrams-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .diagram-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+      color: var(--primary);
+    }
+
+    .diagram-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .step-node {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      text-align: center;
+      min-width: 130px;
+      position: relative;
+    }
+
+    .step-order {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #0f172a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .step-code {
+      font-family: "Fira Code", Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fff;
+      margin-top: 0.2rem;
+    }
+
+    .step-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .arrow {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .visual-joins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      text-align: center;
+    }
+
+    .join-card {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .join-card h4 {
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: #f8fafc;
+    }
+
+    .join-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* SECCIÓN 3: JUEGO INTERACTIVO */
+    .quiz-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .score-pill {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 0.3rem 0.8rem;
+      border-radius: 99px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .question-code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.9rem;
+      margin-bottom: 1.2rem;
+      color: #e2e8f0;
+    }
+
+    .blank-slot {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--primary);
+      padding: 0.1rem 0.5rem;
+      border-radius: 4px;
+      border-bottom: 2px dashed var(--primary);
+      font-weight: bold;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .option-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #2e3f57;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent-green);
+      color: #86efac;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--accent-red);
+      color: #fca5a5;
+    }
+
+    .feedback-box {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+      display: none;
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--accent-green);
+      color: #86efac;
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--accent-red);
+      color: #fca5a5;
+    }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .result-screen {
+      text-align: center;
+      padding: 1.5rem 0;
+      display: none;
+    }
+
+    .result-score {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.5rem 0;
+    }
+
+    .result-msg {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SQL Visual en 5 Minutos</h1>
+      <p>Palabras clave, diagramas rápidos y reto práctico — cero relleno.</p>
+    </header>
+
+    <!-- SECCIÓN 1: RESUMEN VISUAL -->
+    <section>
+      <h2 class="section-title"><span class="badge-num">1</span> Conceptos Clave</h2>
+      <div class="cards-grid">
+
+        <!-- Tarjeta 1: Filtrar -->
+        <article class="card" style="--card-accent: #38bdf8;">
+          <div class="card-header">
+            <div class="card-title"><span class="card-icon">🔍</span> Filtrar Datos</div>
+          </div>
+          <div class="keywords">
+            <span class="kw">WHERE</span>
+            <span class="kw">AND</span>
+            <span class="kw">OR</span>
+            <span class="kw">LIKE</span>
+            <span class="kw">IN</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>WHERE:</strong> Elige solo filas que cumplen una condición.</li>
+            <li><strong>AND / OR:</strong> Combina múltiples reglas.</li>
+            <li><strong>LIKE:</strong> Busca patrones de texto (<code>%</code> = comodín).</li>
+            <li><strong>IN:</strong> Compara contra una lista de valores.</li>
+          </ul>
+          <pre><span class="sql-kw">SELECT</span> nombre, pais <span class="sql-kw">FROM</span> clientes
+<span class="sql-kw">WHERE</span> pais <span class="sql-kw">IN</span> (<span class="sql-str">'EC'</span>, <span class="sql-str">'CO'</span>) <span class="sql-kw">AND</span> nombre <span class="sql-kw">LIKE</span> <span class="sql-str">'A%'</span>;</pre>
+        </article>
+
+        <!-- Tarjeta 2: Ordenar -->
+        <article class="card" style="--card-accent: #22c55e;">
+          <div class="card-header">
+            <div class="card-title"><span class="card-icon">⇅</span> Ordenar Datos</div>
+          </div>
+          <div class="keywords">
+            <span class="kw">ORDER BY</span>
+            <span class="kw">ASC</span>
+            <span class="kw">DESC</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>ORDER BY:</strong> Organiza el resultado final por columna.</li>
+            <li><strong>ASC:</strong> Menor a mayor / A → Z (por defecto).</li>
+            <li><strong>DESC:</strong> Mayor a menor / Z → A.</li>
+          </ul>
+          <pre><span class="sql-kw">SELECT</span> producto, precio <span class="sql-kw">FROM</span> tienda
+<span class="sql-kw">ORDER BY</span> precio <span class="sql-kw">DESC</span>, producto <span class="sql-kw">ASC</span>;</pre>
+        </article>
+
+        <!-- Tarjeta 3: Agrupar y Resumir -->
+        <article class="card" style="--card-accent: #f59e0b;">
+          <div class="card-header">
+            <div class="card-title"><span class="card-icon">📊</span> Agrupar y Resumir</div>
+          </div>
+          <div class="keywords">
+            <span class="kw">GROUP BY</span>
+            <span class="kw">HAVING</span>
+            <span class="kw">COUNT</span>
+            <span class="kw">SUM</span>
+            <span class="kw">AVG</span>
+            <span class="kw">MIN</span>
+            <span class="kw">MAX</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>COUNT / SUM / AVG / MIN / MAX:</strong> Calculan un resumen.</li>
+            <li><strong>GROUP BY:</strong> Crea grupos por categoría.</li>
+            <li><strong>HAVING:</strong> Filtra <em>después</em> de agrupar (como un WHERE de grupos).</li>
+          </ul>
+          <pre><span class="sql-kw">SELECT</span> ciudad, <span class="sql-fn">SUM</span>(total) <span class="sql-kw">FROM</span> ventas
+<span class="sql-kw">GROUP BY</span> ciudad
+<span class="sql-kw">HAVING</span> <span class="sql-fn">SUM</span>(total) > 500;</pre>
+        </article>
+
+        <!-- Tarjeta 4: Unir Horizontal -->
+        <article class="card" style="--card-accent: #a855f7;">
+          <div class="card-header">
+            <div class="card-title"><span class="card-icon">🔗</span> Unir Tablas (Horizontal)</div>
+          </div>
+          <div class="keywords">
+            <span class="kw">INNER JOIN</span>
+            <span class="kw">LEFT JOIN</span>
+            <span class="kw">RIGHT JOIN</span>
+            <span class="kw">ON</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>ON:</strong> Define la columna llave que conecta ambas tablas.</li>
+            <li><strong>INNER JOIN:</strong> Solo coincidencias en ambos lados.</li>
+            <li><strong>LEFT JOIN:</strong> Todo lo de la izquierda + coincidencias derecha.</li>
+            <li><strong>RIGHT JOIN:</strong> Todo lo de la derecha + coincidencias izquierda.</li>
+          </ul>
+          <pre><span class="sql-kw">SELECT</span> u.nombre, p.monto <span class="sql-kw">FROM</span> usuarios u
+<span class="sql-kw">LEFT JOIN</span> pedidos p <span class="sql-kw">ON</span> u.id = p.usuario_id;</pre>
+        </article>
+
+        <!-- Tarjeta 5: Unir Vertical -->
+        <article class="card" style="--card-accent: #ec4899;">
+          <div class="card-header">
+            <div class="card-title"><span class="card-icon">📚</span> Unir Tablas (Vertical)</div>
+          </div>
+          <div class="keywords">
+            <span class="kw">UNION</span>
+            <span class="kw">UNION ALL</span>
+          </div>
+          <ul class="bullets">
+            <li>Apila filas de dos consultas (mismas columnas y tipos).</li>
+            <li><strong>UNION:</strong> Apila y <strong>elimina</strong> filas duplicadas.</li>
+            <li><strong>UNION ALL:</strong> Apila <strong>todo</strong> (más rápido, conserva duplicados).</li>
+          </ul>
+          <pre><span class="sql-kw">SELECT</span> email <span class="sql-kw">FROM</span> clientes_2025
+<span class="sql-kw">UNION</span>
+<span class="sql-kw">SELECT</span> email <span class="sql-kw">FROM</span> clientes_2026;</pre>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: DIAGRAMAS EXPLICATIVOS -->
+    <section>
+      <h2 class="section-title"><span class="badge-num">2</span> Diagramas Visuales</h2>
+      <div class="diagrams-wrapper">
+
+        <!-- Diagrama A: Orden de Ejecución -->
+        <div class="diagram-box">
+          <h3>A) Orden Real en que SQL Ejecuta tu Consulta</h3>
+          <p class="diagram-sub">Aunque escribes <code>SELECT</code> primero, el motor de base de datos sigue esta ruta:</p>
+          <div class="pipeline">
+            <div class="step-node">
+              <span class="step-order">PASO 1</span>
+              <div class="step-code">FROM / JOIN</div>
+              <div class="step-desc">Carga y une tablas</div>
+            </div>
+            <span class="arrow">➔</span>
+            <div class="step-node">
+              <span class="step-order">PASO 2</span>
+              <div class="step-code">WHERE</div>
+              <div class="step-desc">Filtra filas sueltas</div>
+            </div>
+            <span class="arrow">➔</span>
+            <div class="step-node">
+              <span class="step-order">PASO 3</span>
+              <div class="step-code">GROUP BY</div>
+              <div class="step-desc">Arma los grupos</div>
+            </div>
+            <span class="arrow">➔</span>
+            <div class="step-node">
+              <span class="step-order">PASO 4</span>
+              <div class="step-code">HAVING</div>
+              <div class="step-desc">Filtra grupos</div>
+            </div>
+            <span class="arrow">➔</span>
+            <div class="step-node">
+              <span class="step-order">PASO 5</span>
+              <div class="step-code">SELECT</div>
+              <div class="step-desc">Elige columnas</div>
+            </div>
+            <span class="arrow">➔</span>
+            <div class="step-node">
+              <span class="step-order">PASO 6</span>
+              <div class="step-code">ORDER BY</div>
+              <div class="step-desc">Ordena salida</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagrama B: Venn & Unión Vertical -->
+        <div class="diagram-box">
+          <h3>B) ¿Cómo se Unen los Datos?</h3>
+          <p class="diagram-sub">Comparación visual entre uniones horizontales (JOIN) y apilado vertical (UNION):</p>
+          <div class="visual-joins-grid">
+
+            <!-- INNER JOIN SVG -->
+            <div class="join-card">
+              <h4>INNER JOIN</h4>
+              <svg width="160" height="90" viewBox="0 0 160 90">
+                <defs>
+                  <clipPath id="clipA">
+                    <circle cx="62" cy="45" r="34" />
+                  </clipPath>
+                </defs>
+                <circle cx="62" cy="45" r="34" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                <circle cx="98" cy="45" r="34" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                <circle cx="98" cy="45" r="34" fill="#a855f7" clip-path="url(#clipA)" />
+                <text x="42" y="49" fill="#94a3b8" font-size="11" font-weight="bold">A</text>
+                <text x="112" y="49" fill="#94a3b8" font-size="11" font-weight="bold">B</text>
+              </svg>
+              <p><strong>Solo el centro:</strong> filas que coinciden en A y B.</p>
+            </div>
+
+            <!-- LEFT JOIN SVG -->
+            <div class="join-card">
+              <h4>LEFT JOIN</h4>
+              <svg width="160" height="90" viewBox="0 0 160 90">
+                <circle cx="62" cy="45" r="34" fill="#38bdf8" fill-opacity="0.85" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="98" cy="45" r="34" fill="#1e293b" fill-opacity="0.6" stroke="#64748b" stroke-width="2" />
+                <circle cx="62" cy="45" r="34" fill="none" stroke="#38bdf8" stroke-width="2" />
+                <text x="42" y="49" fill="#0f172a" font-size="11" font-weight="bold">A</text>
+                <text x="112" y="49" fill="#94a3b8" font-size="11" font-weight="bold">B</text>
+              </svg>
+              <p><strong>Todo A:</strong> conserva la izquierda completa + match de B.</p>
+            </div>
+
+            <!-- UNION SVG -->
+            <div class="join-card">
+              <h4>UNION / UNION ALL</h4>
+              <svg width="160" height="90" viewBox="0 0 160 90">
+                <rect x="35" y="10" width="90" height="28" rx="5" fill="#ec4899" fill-opacity="0.85" />
+                <text x="80" y="28" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">TABLA A (Filas)</text>
+                <path d="M80 40 L80 48" stroke="#f8fafc" stroke-width="2" />
+                <rect x="35" y="50" width="90" height="28" rx="5" fill="#f59e0b" fill-opacity="0.85" />
+                <text x="80" y="68" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">TABLA B (Filas)</text>
+              </svg>
+              <p><strong>Apilado vertical:</strong> coloca las filas de B debajo de A.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: JUEGO INTERACTIVO -->
+    <section>
+      <h2 class="section-title"><span class="badge-num">3</span> Reto Interactivo: ¿Lo Dominas?</h2>
+      <div class="quiz-container">
+        <div id="quiz-active">
+          <div class="quiz-top">
+            <span id="question-counter">Reto 1 de 7</span>
+            <span class="score-pill">Puntaje: <span id="score-val">0</span></span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="question-text" id="question-text"></div>
+          <div class="question-code" id="question-code"></div>
+
+          <div class="options-grid" id="options-grid"></div>
+
+          <div class="feedback-box" id="feedback-box"></div>
+
+          <div class="quiz-actions">
+            <button class="btn-primary" id="next-btn" style="display: none;">Siguiente Reto ➔</button>
+          </div>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+          <h3>¡Reto Completado!</h3>
+          <div class="result-score" id="final-score">0 / 7</div>
+          <p class="result-msg" id="final-msg"></p>
+          <button class="btn-primary" id="restart-btn">↻ Reiniciar Juego</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Quieres filtrar los clientes cuyo nombre empieza con la letra 'M'. ¿Qué palabra falta?",
+        code: "SELECT * FROM clientes WHERE nombre ___ 'M%';",
+        options: ["IN", "LIKE", "HAVING", "ORDER BY"],
+        answer: "LIKE",
+        explanation: "LIKE permite buscar patrones de texto usando comodines como '%'."
+      },
+      {
+        q: "Necesitas mostrar los productos del más caro al más barato. Completa la consulta:",
+        code: "SELECT nombre, precio FROM productos ORDER BY precio ___;",
+        options: ["ASC", "MAX", "DESC", "GROUP BY"],
+        answer: "DESC",
+        explanation: "DESC ordena de forma descendente (de mayor a menor)."
+      },
+      {
+        q: "Ya agrupaste las ventas por país con GROUP BY. Ahora quieres ver solo los países con ventas mayores a 1000:",
+        code: "SELECT pais, SUM(venta) FROM pedidos GROUP BY pais ___ SUM(venta) > 1000;",
+        options: ["WHERE", "HAVING", "ON", "AND"],
+        answer: "HAVING",
+        explanation: "HAVING filtra resultados después de agrupar con GROUP BY; WHERE filtra filas antes."
+      },
+      {
+        q: "¿Cuál es el orden REAL en que SQL ejecuta estas cláusulas?",
+        code: "FROM ➔ ??? ➔ GROUP BY ➔ HAVING ➔ SELECT ➔ ORDER BY",
+        options: ["WHERE", "UNION", "ON", "LIMIT"],
+        answer: "WHERE",
+        explanation: "Después de cargar las tablas en FROM, SQL filtra las filas individuales con WHERE."
+      },
+      {
+        q: "Quieres listar TODOS los usuarios registrados, incluso si todavía no han hecho ningún pedido:",
+        code: "SELECT u.nombre, p.id FROM usuarios u ___ pedidos p ON u.id = p.usuario_id;",
+        options: ["INNER JOIN", "UNION", "LEFT JOIN", "RIGHT JOIN"],
+        answer: "LEFT JOIN",
+        explanation: "LEFT JOIN conserva todos los registros de la tabla izquierda (usuarios) aunque no tengan pareja."
+      },
+      {
+        q: "Tienes dos tablas idénticas (enero y febrero) y quieres apilar sus filas conservando duplicados:",
+        code: "SELECT * FROM ventas_enero ___ SELECT * FROM ventas_febrero;",
+        options: ["INNER JOIN", "UNION", "UNION ALL", "GROUP BY"],
+        answer: "UNION ALL",
+        explanation: "UNION ALL apila tablas verticalmente sin eliminar registros repetidos."
+      },
+      {
+        q: "¿Qué función de resumen usarías para saber cuántos pedidos existen en total?",
+        code: "SELECT ___(id) AS total_pedidos FROM pedidos;",
+        options: ["SUM", "AVG", "COUNT", "MAX"],
+        answer: "COUNT",
+        explanation: "COUNT cuenta el número de filas, mientras SUM suma valores numéricos."
+      }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    const qCounter = document.getElementById("question-counter");
+    const scoreVal = document.getElementById("score-val");
+    const progressFill = document.getElementById("progress-fill");
+    const qText = document.getElementById("question-text");
+    const qCode = document.getElementById("question-code");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackBox = document.getElementById("feedback-box");
+    const nextBtn = document.getElementById("next-btn");
+    const quizActive = document.getElementById("quiz-active");
+    const resultScreen = document.getElementById("result-screen");
+    const finalScore = document.getElementById("final-score");
+    const finalMsg = document.getElementById("final-msg");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function loadQuestion() {
+      answered = false;
+      const item = questions[currentIdx];
+      qCounter.textContent = `Reto ${currentIdx + 1} de ${questions.length}`;
+      scoreVal.textContent = score;
+      progressFill.style.width = `${(currentIdx / questions.length) * 100}%`;
+
+      qText.textContent = item.q;
+      qCode.innerHTML = item.code.replace("___", `<span class="blank-slot">?</span>`);
+
+      feedbackBox.className = "feedback-box";
+      feedbackBox.textContent = "";
+      nextBtn.style.display = "none";
+      optionsGrid.innerHTML = "";
+
+      item.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => checkAnswer(btn, opt));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedBtn, selectedOpt) {
+      if (answered) return;
+      answered = true;
+
+      const item = questions[currentIdx];
+      const allBtns = optionsGrid.querySelectorAll(".option-btn");
+      allBtns.forEach(b => (b.disabled = true));
+
+      qCode.innerHTML = item.code.replace("___", `<span class="blank-slot">${item.answer}</span>`);
+
+      if (selectedOpt === item.answer) {
+        score++;
+        scoreVal.textContent = score;
+        selectedBtn.classList.add("correct");
+        feedbackBox.className = "feedback-box correct";
+        feedbackBox.textContent = `✓ ¡Correcto! ${item.explanation}`;
+      } else {
+        selectedBtn.classList.add("wrong");
+        allBtns.forEach(b => {
+          if (b.textContent === item.answer) b.classList.add("correct");
+        });
+        feedbackBox.className = "feedback-box wrong";
+        feedbackBox.textContent = `✕ Casi. ${item.explanation}`;
+      }
+
+      nextBtn.textContent = currentIdx === questions.length - 1 ? "Ver Resultado Final 🏆" : "Siguiente Reto ➔";
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIdx++;
+      if (currentIdx < questions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      quizActive.style.display = "none";
+      resultScreen.style.display = "block";
+      finalScore.textContent = `${score} / ${questions.length}`;
+
+      if (score === questions.length) {
+        finalMsg.textContent = "¡Puntaje perfecto! Dominas los fundamentos clave de SQL.";
+      } else if (score >= 5) {
+        finalMsg.textContent = "¡Muy bien! Ya tienes claros casi todos los conceptos.";
+      } else {
+        finalMsg.textContent = "Buen intento. Repasa las tarjetas de arriba y vuelve a intentarlo.";
+      }
+    }
+
+    restartBtn.addEventListener("click", () => {
+      currentIdx = 0;
+      score = 0;
+      resultScreen.style.display = "none";
+      quizActive.style.display = "block";
+      loadQuestion();
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
