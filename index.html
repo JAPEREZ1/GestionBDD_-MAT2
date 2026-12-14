@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Visual & Interactivo — Guía + Laboratorio de Datos</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-card: #131a2a;
+      --bg-code: #080b12;
+      --bg-elevated: #1b2438;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #243049;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.2);
+      --c-filter: #38bdf8;
+      --c-sort: #a78bfa;
+      --c-group: #f472b6;
+      --c-join: #34d399;
+      --c-union: #fbbf24;
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+      --radius: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --bg-elevated: #eef2f7;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #dbe3ef;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.15);
+      --c-filter: #0284c7;
+      --c-sort: #7c3aed;
+      --c-group: #db2777;
+      --c-join: #059669;
+      --c-union: #d97706;
+      --shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.3s ease, color 0.3s ease;
+      padding-bottom: 4rem;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #0b0f19;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--bg-elevated);
+    }
+
+    .theme-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Container */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5rem;
+    }
+
+    /* Hero Strip */
+    .hero {
+      text-align: center;
+      padding: 1.2rem 1rem 0.2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-tags {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Section Titles */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sec-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .sec-head h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* SECTION 1: CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .concept-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--card-color, var(--accent));
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: color-mix(in srgb, var(--card-color) 16%, transparent);
+      color: var(--card-color);
+      flex-shrink: 0;
+    }
+
+    .card-title-group h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--card-color) 16%, transparent);
+      color: var(--card-color);
+    }
+
+    .kw-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .kw {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .bullets li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bullets li::before {
+      content: "▸";
+      color: var(--card-color);
+      font-weight: 900;
+    }
+
+    .bullets strong {
+      color: var(--text);
+    }
+
+    .code-box {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .sql-k { color: #38bdf8; font-weight: 700; }
+    .sql-f { color: #f472b6; font-weight: 700; }
+    .sql-s { color: #34d399; }
+    .sql-n { color: #fbbf24; }
+
+    /* SECTION 2: VISUAL DIAGRAMS */
+    .diagrams-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .diagram-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .panel-header h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .panel-hint {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Diagram A: Interactive Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+
+    .step-node {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step-node:hover,
+    .step-node.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+      transform: translateY(-3px);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--accent);
+      color: #0b0f19;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      margin-bottom: 0.35rem;
+    }
+
+    .step-clause {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: block;
+    }
+
+    .step-mini {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    .pipeline-detail {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .pipeline-detail code {
+      font-family: var(--font-mono);
+      background: var(--bg-code);
+      color: #38bdf8;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    /* Diagram B: SVG Joins & Union */
+    .svg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .svg-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .svg-card h4 {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .svg-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* SECTION 3: SQL BUILDER SANDBOX GAME */
+    .game-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mission-banner {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg-elevated)), var(--bg-elevated));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .mission-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 900;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .mission-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* Query Builder Dock */
+    .builder-area {
+      background: var(--bg-code);
+      border: 2px dashed #334155;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .builder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .query-slots {
+      min-height: 52px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem;
+    }
+
+    .slot-placeholder {
+      color: #64748b;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    .block-chip {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0.48rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s, box-shadow 0.14s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .block-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .block-chip.in-dock {
+      background: #1e293b;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    .block-chip.in-dock::after {
+      content: "✕";
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+
+    .block-chip.in-bank {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .block-chip.in-bank:hover {
+      border-color: var(--accent);
+    }
+
+    .block-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      padding: 0.85rem;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .game-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* Live Data Tables Split View */
+    .tables-arena {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .data-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .data-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .badge-live {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .mini-table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    table.sql-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    table.sql-tbl th {
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+      padding: 0.5rem 0.65rem;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    table.sql-tbl td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    table.sql-tbl tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.sql-tbl tr.row-highlight td {
+      background: var(--ok-bg);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Feedback Banner */
+    .feedback-bar {
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .feedback-bar.show {
+      display: flex;
+      animation: pop 0.25s ease;
+    }
+
+    .feedback-bar.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+    }
+
+    .feedback-bar.err {
+      background: var(--err-bg);
+      border: 1px solid var(--err);
+      color: var(--err);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .btn-run:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .result-screen {
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .result-screen.show {
+      display: flex;
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="brand-badge">SQL</span>
+        <span>Guía Visual Express</span>
+      </div>
+      <div class="nav-actions">
+        <nav class="nav-links">
+          <a href="#conceptos">1. Conceptos</a>
+          <a href="#diagramas">2. Diagramas</a>
+          <a href="#juego">3. SQL Builder Lab</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" aria-label="Cambiar tema">
+          <span id="themeIcon">☀️</span> <span id="themeLabel">Claro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <h1>Domina los Fundamentos de SQL</h1>
+      <div class="hero-tags">
+        <span class="pill">⚡ Sintaxis esencial</span>
+        <span class="pill">🧠 Flujo lógico visual</span>
+        <span class="pill">🧩 Constructor de consultas en vivo</span>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: RESUMEN VISUAL -->
+    <section id="conceptos">
+      <div class="sec-head">
+        <span class="sec-num">1</span>
+        <h2>Resumen Visual de Conceptos Clave</h2>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Card 1: Filtrar -->
+        <article class="concept-card" style="--card-color: var(--c-filter);">
+          <div>
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-icon">🔍</div>
+                <h3>Filtrar Datos</h3>
+              </div>
+              <span class="card-tag">Filas</span>
+            </div>
+            <div class="kw-list" style="margin-top: 0.75rem;">
+              <span class="kw">WHERE</span>
+              <span class="kw">AND</span>
+              <span class="kw">OR</span>
+              <span class="kw">LIKE</span>
+              <span class="kw">IN</span>
+            </div>
+            <ul class="bullets" style="margin-top: 0.75rem;">
+              <li><strong>WHERE:</strong> Elige solo filas que cumplen condición.</li>
+              <li><strong>AND / OR:</strong> Combina múltiples reglas lógicas.</li>
+              <li><strong>LIKE / IN:</strong> Busca patrones (<code>%</code>) o listas exactas.</li>
+            </ul>
+          </div>
+          <pre class="code-box"><span class="sql-k">SELECT</span> nombre, pais <span class="sql-k">FROM</span> clientes
+<span class="sql-k">WHERE</span> pais <span class="sql-k">IN</span> (<span class="sql-s">'EC'</span>, <span class="sql-s">'CO'</span>)
+  <span class="sql-k">AND</span> nombre <span class="sql-k">LIKE</span> <span class="sql-s">'A%'</span>;</pre>
+        </article>
+
+        <!-- Card 2: Ordenar -->
+        <article class="concept-card" style="--card-color: var(--c-sort);">
+          <div>
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-icon">⇅</div>
+                <h3>Ordenar Datos</h3>
+              </div>
+              <span class="card-tag">Secuencia</span>
+            </div>
+            <div class="kw-list" style="margin-top: 0.75rem;">
+              <span class="kw">ORDER BY</span>
+              <span class="kw">ASC</span>
+              <span class="kw">DESC</span>
+            </div>
+            <ul class="bullets" style="margin-top: 0.75rem;">
+              <li><strong>ORDER BY:</strong> Organiza el resultado final.</li>
+              <li><strong>ASC:</strong> Menor a mayor / A → Z (por defecto).</li>
+              <li><strong>DESC:</strong> Mayor a menor / Z → A.</li>
+            </ul>
+          </div>
+          <pre class="code-box"><span class="sql-k">SELECT</span> producto, precio <span class="sql-k">FROM</span> menu
+<span class="sql-k">ORDER BY</span> precio <span class="sql-k">DESC</span>,
+         producto <span class="sql-k">ASC</span>;</pre>
+        </article>
+
+        <!-- Card 3: Agrupar y Resumir -->
+        <article class="concept-card" style="--card-color: var(--c-group);">
+          <div>
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-icon">📊</div>
+                <h3>Agrupar y Resumir</h3>
+              </div>
+              <span class="card-tag">Métricas</span>
+            </div>
+            <div class="kw-list" style="margin-top: 0.75rem;">
+              <span class="kw">GROUP BY</span>
+              <span class="kw">HAVING</span>
+              <span class="kw">COUNT</span>
+              <span class="kw">SUM</span>
+              <span class="kw">AVG</span>
+              <span class="kw">MIN</span>
+              <span class="kw">MAX</span>
+            </div>
+            <ul class="bullets" style="margin-top: 0.75rem;">
+              <li><strong>COUNT / SUM / AVG:</strong> Cuentan, suman y promedian.</li>
+              <li><strong>MIN / MAX:</strong> Hallan valores extremos.</li>
+              <li><strong>GROUP BY + HAVING:</strong> Agrupa y filtra grupos.</li>
+            </ul>
+          </div>
+          <pre class="code-box"><span class="sql-k">SELECT</span> categoria, <span class="sql-f">SUM</span>(ventas)
+<span class="sql-k">FROM</span> pedidos <span class="sql-k">GROUP BY</span> categoria
+<span class="sql-k">HAVING</span> <span class="sql-f">SUM</span>(ventas) > <span class="sql-n">1000</span>;</pre>
+        </article>
+
+        <!-- Card 4: Unir Horizontal -->
+        <article class="concept-card" style="--card-color: var(--c-join);">
+          <div>
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-icon">🔗</div>
+                <h3>Unir Tablas (Horizontal)</h3>
+              </div>
+              <span class="card-tag">Columnas</span>
+            </div>
+            <div class="kw-list" style="margin-top: 0.75rem;">
+              <span class="kw">INNER JOIN</span>
+              <span class="kw">LEFT JOIN</span>
+              <span class="kw">RIGHT JOIN</span>
+              <span class="kw">ON</span>
+            </div>
+            <ul class="bullets" style="margin-top: 0.75rem;">
+              <li><strong>INNER JOIN:</strong> Solo coincidencias en ambas tablas.</li>
+              <li><strong>LEFT / RIGHT JOIN:</strong> Todo de un lado + cruces.</li>
+              <li><strong>ON:</strong> Define la columna llave de conexión.</li>
+            </ul>
+          </div>
+          <pre class="code-box"><span class="sql-k">SELECT</span> u.nombre, p.total
+<span class="sql-k">FROM</span> usuarios u
+<span class="sql-k">LEFT JOIN</span> pedidos p <span class="sql-k">ON</span> u.id = p.user_id;</pre>
+        </article>
+
+        <!-- Card 5: Unir Vertical -->
+        <article class="concept-card" style="--card-color: var(--c-union);">
+          <div>
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-icon">📚</div>
+                <h3>Unir Tablas (Vertical)</h3>
+              </div>
+              <span class="card-tag">Apilar</span>
+            </div>
+            <div class="kw-list" style="margin-top: 0.75rem;">
+              <span class="kw">UNION</span>
+              <span class="kw">UNION ALL</span>
+            </div>
+            <ul class="bullets" style="margin-top: 0.75rem;">
+              <li><strong>Regla:</strong> Mismo número y tipo de columnas.</li>
+              <li><strong>UNION:</strong> Apila resultados y elimina duplicados.</li>
+              <li><strong>UNION ALL:</strong> Apila todo (más rápido, con duplicados).</li>
+            </ul>
+          </div>
+          <pre class="code-box"><span class="sql-k">SELECT</span> email <span class="sql-k">FROM</span> clientes_web
+<span class="sql-k">UNION ALL</span>
+<span class="sql-k">SELECT</span> email <span class="sql-k">FROM</span> clientes_tienda;</pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: DIAGRAMAS EXPLICATIVOS -->
+    <section id="diagramas">
+      <div class="sec-head">
+        <span class="sec-num">2</span>
+        <h2>Diagramas Explicativos Visuales</h2>
+      </div>
+
+      <div class="diagrams-wrap">
+        <!-- 2A: Flujo de ejecución -->
+        <div class="diagram-panel">
+          <div class="panel-header">
+            <h3>A) Orden Real de Ejecución SQL</h3>
+            <span class="panel-hint">👆 Haz clic en cada paso para ver su función</span>
+          </div>
+
+          <div class="pipeline" id="pipeline">
+            <div class="step-node active" data-step="0">
+              <span class="step-badge">PASO 1</span>
+              <span class="step-clause">FROM / JOIN</span>
+              <span class="step-mini">Origen de datos</span>
+            </div>
+            <div class="step-node" data-step="1">
+              <span class="step-badge">PASO 2</span>
+              <span class="step-clause">WHERE</span>
+              <span class="step-mini">Filtra filas</span>
+            </div>
+            <div class="step-node" data-step="2">
+              <span class="step-badge">PASO 3</span>
+              <span class="step-clause">GROUP BY</span>
+              <span class="step-mini">Crea grupos</span>
+            </div>
+            <div class="step-node" data-step="3">
+              <span class="step-badge">PASO 4</span>
+              <span class="step-clause">HAVING</span>
+              <span class="step-mini">Filtra grupos</span>
+            </div>
+            <div class="step-node" data-step="4">
+              <span class="step-badge">PASO 5</span>
+              <span class="step-clause">SELECT</span>
+              <span class="step-mini">Elige columnas</span>
+            </div>
+            <div class="step-node" data-step="5">
+              <span class="step-badge">PASO 6</span>
+              <span class="step-clause">ORDER BY</span>
+              <span class="step-mini">Ordena salida</span>
+            </div>
+          </div>
+
+          <div class="pipeline-detail" id="pipelineDetail">
+            <span><strong>1. FROM / JOIN:</strong> Carga las tablas base y las cruza horizontalmente antes de filtrar.</span>
+            <code>FROM ventas JOIN productos ON ...</code>
+          </div>
+        </div>
+
+        <!-- 2B: Venn & Stack SVG -->
+        <div class="diagram-panel">
+          <div class="panel-header">
+            <h3>B) Diferencia Visual: INNER JOIN vs LEFT JOIN vs UNION</h3>
+            <span class="panel-hint">Horizontal (columnas) vs Vertical (filas)</span>
+          </div>
+
+          <div class="svg-grid">
+            <div class="svg-card">
+              <h4 style="color: var(--c-join);">INNER JOIN</h4>
+              <svg width="210" height="115" viewBox="0 0 210 115" aria-label="Diagrama Venn Inner Join">
+                <defs>
+                  <clipPath id="clipA">
+                    <circle cx="80" cy="58" r="42" />
+                  </clipPath>
+                </defs>
+                <circle cx="80" cy="58" r="42" fill="rgba(148,163,184,0.12)" stroke="#64748b" stroke-width="2" />
+                <circle cx="130" cy="58" r="42" fill="rgba(148,163,184,0.12)" stroke="#64748b" stroke-width="2" />
+                <circle cx="130" cy="58" r="42" fill="#34d399" fill-opacity="0.75" clip-path="url(#clipA)" />
+                <text x="56" y="62" fill="currentColor" font-size="12" font-weight="800">A</text>
+                <text x="148" y="62" fill="currentColor" font-size="12" font-weight="800">B</text>
+              </svg>
+              <p>Solo registros que coinciden en A y B</p>
+            </div>
+
+            <div class="svg-card">
+              <h4 style="color: var(--c-filter);">LEFT JOIN</h4>
+              <svg width="210" height="115" viewBox="0 0 210 115" aria-label="Diagrama Venn Left Join">
+                <circle cx="130" cy="58" r="42" fill="rgba(148,163,184,0.12)" stroke="#64748b" stroke-width="2" />
+                <circle cx="80" cy="58" r="42" fill="#38bdf8" fill-opacity="0.7" stroke="#38bdf8" stroke-width="2" />
+                <circle cx="130" cy="58" r="42" fill="none" stroke="#64748b" stroke-width="2" />
+                <text x="64" y="62" fill="#0b0f19" font-size="12" font-weight="900">TODO A</text>
+                <text x="148" y="62" fill="currentColor" font-size="12" font-weight="800">B</text>
+              </svg>
+              <p>Todo A + coincidencias de B (o NULL)</p>
+            </div>
+
+            <div class="svg-card">
+              <h4 style="color: var(--c-union);">UNION (Vertical)</h4>
+              <svg width="210" height="115" viewBox="0 0 210 115" aria-label="Diagrama Apilado Union">
+                <rect x="45" y="10" width="120" height="36" rx="6" fill="#fbbf24" fill-opacity="0.8" stroke="#d97706" stroke-width="2" />
+                <line x1="105" y1="10" x2="105" y2="46" stroke="#0b0f19" stroke-width="1.5" />
+                <text x="75" y="32" text-anchor="middle" fill="#0b0f19" font-size="11" font-weight="900">Tabla A</text>
+                <text x="135" y="32" text-anchor="middle" fill="#0b0f19" font-size="11" font-weight="800">Col 1, 2</text>
+
+                <text x="105" y="62" text-anchor="middle" fill="currentColor" font-size="13" font-weight="900">⬇ Apila filas ⬇</text>
+
+                <rect x="45" y="69" width="120" height="36" rx="6" fill="#f59e0b" fill-opacity="0.55" stroke="#d97706" stroke-width="2" />
+                <line x1="105" y1="69" x2="105" y2="105" stroke="currentColor" stroke-width="1.5" />
+                <text x="75" y="91" text-anchor="middle" fill="currentColor" font-size="11" font-weight="900">Tabla B</text>
+                <text x="135" y="91" text-anchor="middle" fill="currentColor" font-size="11" font-weight="800">Col 1, 2</text>
+              </svg>
+              <p>Une filas hacia abajo (mismas columnas)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: JUEGO INTERACTIVO SQL BUILDER LAB -->
+    <section id="juego">
+      <div class="sec-head">
+        <span class="sec-num">3</span>
+        <h2>Juego Interactivo: SQL Builder Lab</h2>
+      </div>
+
+      <div class="game-shell">
+        <!-- HUD -->
+        <div class="game-hud">
+          <div class="hud-group">
+            <span class="hud-pill">🎮 Nivel: <span id="lvlCounter">1 / 6</span></span>
+            <span class="hud-pill">⭐ Puntos: <span id="scoreDisplay">0</span></span>
+            <span class="hud-pill">🔥 Racha: <span id="streakDisplay">0</span></span>
+          </div>
+          <button class="btn-outline" id="restartTopBtn">↻ Reiniciar Lab</button>
+        </div>
+
+        <!-- Misión activa -->
+        <div id="activeLab">
+          <div class="mission-banner" style="margin-bottom: 1rem;">
+            <div>
+              <span class="mission-title">🎯 Misión de Datos</span>
+              <div class="mission-text" id="missionText">Cargando misión...</div>
+            </div>
+            <span class="badge-live" id="missionTopic">WHERE + LIKE</span>
+          </div>
+
+          <!-- Zona de ensamblaje SQL -->
+          <div class="builder-area" style="margin-bottom: 0.9rem;">
+            <div class="builder-header">
+              <span>⚡ TU CONSULTA SQL (Haz clic en los bloques para ensamblar o quitar)</span>
+              <button class="btn-outline" id="clearDockBtn" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;">Limpiar</button>
+            </div>
+            <div class="query-slots" id="queryDock">
+              <span class="slot-placeholder">Haz clic en los bloques de abajo en el orden correcto...</span>
+            </div>
+          </div>
+
+          <!-- Banco de piezas SQL -->
+          <div class="block-bank" id="blockBank" style="margin-bottom: 1rem;"></div>
+
+          <!-- Botón Ejecutar -->
+          <div class="game-controls" style="margin-bottom: 1rem;">
+            <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
+              💡 Ensambla la consulta y ejecútala para transformar la tabla en vivo
+            </span>
+            <button class="btn-run" id="runQueryBtn">▶ Ejecutar Consulta</button>
+          </div>
+
+          <!-- Retroalimentación -->
+          <div class="feedback-bar" id="feedbackBar" style="margin-bottom: 1rem;">
+            <span id="feedbackText"></span>
+            <button class="btn-primary" id="nextLvlBtn">Siguiente Nivel ➔</button>
+          </div>
+
+          <!-- Arena de Tablas en Vivo -->
+          <div class="tables-arena">
+            <div class="data-panel">
+              <div class="data-panel-head">
+                <span id="sourceTableTitle">📋 Tabla Origen: empleados</span>
+                <span class="badge-live">Datos crudos</span>
+              </div>
+              <div class="mini-table-wrap" id="sourceTableWrap"></div>
+            </div>
+
+            <div class="data-panel">
+              <div class="data-panel-head">
+                <span>⚡ Resultado de tu Consulta</span>
+                <span class="badge-live" id="resultStatus">Esperando ejecución...</span>
+              </div>
+              <div class="mini-table-wrap" id="resultTableWrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div class="result-screen" id="endScreen">
+          <div style="font-size: 3.4rem;" id="endTrophy">🏆</div>
+          <h3 style="font-size: 1.5rem; font-weight: 900;">¡Laboratorio SQL Dominado!</h3>
+          <div style="font-size: 2.2rem; font-weight: 900; color: var(--accent);" id="finalScore">600 pts</div>
+          <p id="endSummary" style="color: var(--text-muted); font-weight: 700;"></p>
+          <button class="btn-primary" id="restartEndBtn">↻ Jugar de nuevo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1. Tema Claro / Oscuro
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const htmlEl = document.documentElement;
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = htmlEl.getAttribute("data-theme") === "dark";
+      htmlEl.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeIcon.textContent = isDark ? "🌙" : "☀️";
+      themeLabel.textContent = isDark ? "Oscuro" : "Claro";
+    });
+
+    // 2. Diagrama Interactivo de Ejecución
+    const stepDetails = [
+      { title: "1. FROM / JOIN:", desc: "Carga las tablas base y las cruza horizontalmente antes de filtrar.", code: "FROM ventas JOIN productos ON ventas.prod_id = productos.id" },
+      { title: "2. WHERE:", desc: "Descarta filas individuales que no cumplen la condición.", code: "WHERE estado = 'Pagado' AND total > 20" },
+      { title: "3. GROUP BY:", desc: "Agrupa filas con valores iguales para resumirlas con COUNT, SUM o AVG.", code: "GROUP BY categoria" },
+      { title: "4. HAVING:", desc: "Filtra grupos ya formados (usa funciones agregadas).", code: "HAVING COUNT(*) >= 5" },
+      { title: "5. SELECT:", desc: "Proyecta únicamente las columnas y cálculos finales solicitados.", code: "SELECT categoria, COUNT(*) AS total_ventas" },
+      { title: "6. ORDER BY:", desc: "Ordena el resultado final de forma ascendente (ASC) o descendente (DESC).", code: "ORDER BY total_ventas DESC" }
+    ];
+
+    document.querySelectorAll(".step-node").forEach(node => {
+      node.addEventListener("click", () => {
+        document.querySelectorAll(".step-node").forEach(n => n.classList.remove("active"));
+        node.classList.add("active");
+        const info = stepDetails[Number(node.dataset.step)];
+        document.getElementById("pipelineDetail").innerHTML = `
+          <span><strong>${info.title}</strong> ${info.desc}</span>
+          <code>${info.code}</code>
+        `;
+      });
+    });
+
+    // 3. JUEGO INTERACTIVO: SQL BUILDER LAB (Ensamblador con Tablas Reales en Vivo)
+    const missions = [
+      {
+        topic: "WHERE + LIKE",
+        mission: "Filtra los productos de 'Tech' cuyo nombre empiece con 'M':",
+        tableTitle: "📋 Tabla: productos",
+        headers: ["id", "nombre", "cat", "precio"],
+        rows: [
+          [1, "Monitor 4K", "Tech", 320],
+          [2, "Silla Ergo", "Hogar", 180],
+          [3, "Mouse Pro", "Tech", 45],
+          [4, "Mesa Madera", "Hogar", 210]
+        ],
+        blocks: [
+          "SELECT *",
+          "FROM productos",
+          "WHERE cat = 'Tech'",
+          "AND nombre LIKE 'M%'",
+          "OR cat = 'Hogar'",
+          "HAVING precio > 50"
+        ],
+        solution: ["SELECT *", "FROM productos", "WHERE cat = 'Tech'", "AND nombre LIKE 'M%'"],
+        expectedRows: [
+          [1, "Monitor 4K", "Tech", 320],
+          [3, "Mouse Pro", "Tech", 45]
+        ],
+        explanation: "WHERE filtra categoría 'Tech' y AND nombre LIKE 'M%' captura 'Monitor' y 'Mouse'."
+      },
+      {
+        topic: "ORDER BY + DESC",
+        mission: "Muestra nombre y precio ordenados del MÁS CARO al más barato:",
+        tableTitle: "📋 Tabla: productos",
+        headers: ["id", "nombre", "precio"],
+        rows: [
+          [1, "Teclado", 80],
+          [2, "Laptop", 950],
+          [3, "Webcam", 60],
+          [4, "Tablet", 410]
+        ],
+        blocks: [
+          "SELECT nombre, precio",
+          "FROM productos",
+          "ORDER BY precio",
+          "DESC",
+          "ASC",
+          "GROUP BY precio"
+        ],
+        solution: ["SELECT nombre, precio", "FROM productos", "ORDER BY precio", "DESC"],
+        expectedHeaders: ["nombre", "precio"],
+        expectedRows: [
+          ["Laptop", 950],
+          ["Tablet", 410],
+          ["Teclado", 80],
+          ["Webcam", 60]
+        ],
+        explanation: "ORDER BY precio DESC ordena los valores numéricos de mayor a menor."
+      },
+      {
+        topic: "GROUP BY + SUM + HAVING",
+        mission: "Suma ventas por ciudad y deja solo ciudades con total mayor a 500:",
+        tableTitle: "📋 Tabla: ventas",
+        headers: ["id", "ciudad", "monto"],
+        rows: [
+          [1, "Quito", 300],
+          [2, "Cuenca", 200],
+          [3, "Quito", 350],
+          [4, "Cuenca", 150]
+        ],
+        blocks: [
+          "SELECT ciudad, SUM(monto)",
+          "FROM ventas",
+          "GROUP BY ciudad",
+          "HAVING SUM(monto) > 500",
+          "WHERE SUM(monto) > 500",
+          "ORDER BY ciudad"
+        ],
+        solution: ["SELECT ciudad, SUM(monto)", "FROM ventas", "GROUP BY ciudad", "HAVING SUM(monto) > 500"],
+        expectedHeaders: ["ciudad", "SUM(monto)"],
+        expectedRows: [
+          ["Quito", 650]
+        ],
+        explanation: "GROUP BY agrupa por ciudad (Quito=650, Cuenca=350) y HAVING filtra grupos > 500."
+      },
+      {
+        topic: "LEFT JOIN + ON",
+        mission: "Conserva TODOS los clientes y une sus pedidos (aunque no tengan compras):",
+        tableTitle: "📋 Tablas: clientes (c) + pedidos (p)",
+        headers: ["c.id", "c.nombre", "p.total (si existe)"],
+        rows: [
+          [1, "Ana", "$120"],
+          [2, "Luis", "NULL (sin pedido)"],
+          [3, "Sofía", "$85"]
+        ],
+        blocks: [
+          "SELECT c.nombre, p.total",
+          "FROM clientes c",
+          "LEFT JOIN pedidos p",
+          "ON c.id = p.cliente_id",
+          "INNER JOIN pedidos p",
+          "UNION pedidos p"
+        ],
+        solution: ["SELECT c.nombre, p.total", "FROM clientes c", "LEFT JOIN pedidos p", "ON c.id = p.cliente_id"],
+        expectedHeaders: ["nombre", "total"],
+        expectedRows: [
+          ["Ana", "$120"],
+          ["Luis", "NULL"],
+          ["Sofía", "$85"]
+        ],
+        explanation: "LEFT JOIN mantiene a Luis aunque no tenga coincidencia en la tabla pedidos."
+      },
+      {
+        topic: "WHERE + IN",
+        mission: "Extrae los envíos cuyo estado sea 'Enviado' o 'Entregado':",
+        tableTitle: "📋 Tabla: envios",
+        headers: ["guia", "destino", "estado"],
+        rows: [
+          ["#101", "Loja", "Enviado"],
+          ["#102", "Manta", "Cancelado"],
+          ["#103", "Ambato", "Entregado"],
+          ["#104", "Quito", "Pendiente"]
+        ],
+        blocks: [
+          "SELECT *",
+          "FROM envios",
+          "WHERE estado",
+          "IN ('Enviado', 'Entregado')",
+          "LIKE ('Enviado', 'Entregado')",
+          "HAVING estado"
+        ],
+        solution: ["SELECT *", "FROM envios", "WHERE estado", "IN ('Enviado', 'Entregado')"],
+        expectedRows: [
+          ["#101", "Loja", "Enviado"],
+          ["#103", "Ambato", "Entregado"]
+        ],
+        explanation: "IN evalúa múltiples valores exactos de forma limpia sin repetir OR."
+      },
+      {
+        topic: "UNION (Vertical)",
+        mission: "Apila los correos de web y tienda eliminando duplicados:",
+        tableTitle: "📋 Tablas: web (2 filas) + tienda (2 filas)",
+        headers: ["origen", "email"],
+        rows: [
+          ["web", "ana@mail.com"],
+          ["web", "leo@mail.com"],
+          ["tienda", "ana@mail.com (duplicado)"],
+          ["tienda", "mia@mail.com"]
+        ],
+        blocks: [
+          "SELECT email FROM web",
+          "UNION",
+          "SELECT email FROM tienda",
+          "UNION ALL",
+          "INNER JOIN tienda",
+          "GROUP BY email"
+        ],
+        solution: ["SELECT email FROM web", "UNION", "SELECT email FROM tienda"],
+        expectedHeaders: ["email"],
+        expectedRows: [
+          ["ana@mail.com"],
+          ["leo@mail.com"],
+          ["mia@mail.com"]
+        ],
+        explanation: "UNION apila verticalmente ambas consultas y limpia el correo duplicado de Ana."
+      }
+    ];
+
+    let currentLvl = 0;
+    let score = 0;
+    let streak = 0;
+    let selectedBlocks = [];
+    let availableBlocks = [];
+    let levelSolved = false;
+
+    const lvlCounter = document.getElementById("lvlCounter");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const streakDisplay = document.getElementById("streakDisplay");
+    const missionText = document.getElementById("missionText");
+    const missionTopic = document.getElementById("missionTopic");
+    const queryDock = document.getElementById("queryDock");
+    const blockBank = document.getElementById("blockBank");
+    const sourceTableTitle = document.getElementById("sourceTableTitle");
+    const sourceTableWrap = document.getElementById("sourceTableWrap");
+    const resultTableWrap = document.getElementById("resultTableWrap");
+    const resultStatus = document.getElementById("resultStatus");
+    const feedbackBar = document.getElementById("feedbackBar");
+    const feedbackText = document.getElementById("feedbackText");
+    const nextLvlBtn = document.getElementById("nextLvlBtn");
+
+    function renderTable(container, headers, rows, highlight = false) {
+      const ths = headers.map(h => `<th>${h}</th>`).join("");
+      const trs = rows.map(r => {
+        const tds = r.map(c => `<td>${c}</td>`).join("");
+        return `<tr class="${highlight ? "row-highlight" : ""}">${tds}</tr>`;
+      }).join("");
+      container.innerHTML = `<table class="sql-tbl"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function loadLevel() {
+      levelSolved = false;
+      const m = missions[currentLvl];
+      lvlCounter.textContent = `${currentLvl + 1} / ${missions.length}`;
+      scoreDisplay.textContent = score;
+      streakDisplay.textContent = streak;
+      missionText.textContent = m.mission;
+      missionTopic.textContent = m.topic;
+
+      selectedBlocks = [];
+      availableBlocks = shuffle(m.blocks);
+
+      sourceTableTitle.textContent = m.tableTitle;
+      renderTable(sourceTableWrap, m.headers, m.rows, false);
+
+      resultStatus.textContent = "Esperando ejecución...";
+      resultTableWrap.innerHTML = `<div style="padding: 1.2rem; text-align:center; color: var(--text-muted); font-size: 0.82rem;">Ensambla los bloques y pulsa <strong>Ejecutar Consulta</strong></div>`;
+      feedbackBar.className = "feedback-bar";
+
+      renderBlocks();
+    }
+
+    function renderBlocks() {
+      // Dock
+      if (selectedBlocks.length === 0) {
+        queryDock.innerHTML = `<span class="slot-placeholder">Haz clic en los bloques de abajo en el orden correcto...</span>`;
+      } else {
+        queryDock.innerHTML = "";
+        selectedBlocks.forEach((txt, idx) => {
+          const chip = document.createElement("button");
+          chip.className = "block-chip in-dock";
+          chip.textContent = txt;
+          chip.title = "Clic para quitar";
+          chip.addEventListener("click", () => {
+            if (levelSolved) return;
+            selectedBlocks.splice(idx, 1);
+            availableBlocks.push(txt);
+            renderBlocks();
+          });
+          queryDock.appendChild(chip);
+        });
+      }
+
+      // Bank
+      blockBank.innerHTML = "";
+      availableBlocks.forEach((txt, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "block-chip in-bank";
+        chip.textContent = txt;
+        chip.addEventListener("click", () => {
+          if (levelSolved) return;
+          availableBlocks.splice(idx, 1);
+          selectedBlocks.push(txt);
+          renderBlocks();
+        });
+        blockBank.appendChild(chip);
+      });
+    }
+
+    document.getElementById("clearDockBtn").addEventListener("click", () => {
+      if (levelSolved) return;
+      availableBlocks.push(...selectedBlocks);
+      selectedBlocks = [];
+      feedbackBar.className = "feedback-bar";
+      renderBlocks();
+    });
+
+    document.getElementById("runQueryBtn").addEventListener("click", () => {
+      if (levelSolved) return;
+      const m = missions[currentLvl];
+
+      if (selectedBlocks.length === 0) {
+        feedbackBar.className = "feedback-bar show err";
+        feedbackText.textContent = "⚠️ Agrega bloques SQL antes de ejecutar.";
+        nextLvlBtn.style.display = "none";
+        return;
+      }
+
+      const isMatch =
+        selectedBlocks.length === m.solution.length &&
+        selectedBlocks.every((val, i) => val === m.solution[i]);
+
+      if (isMatch) {
+        levelSolved = true;
+        streak++;
+        score += 100 + (streak > 1 ? 20 : 0);
+        scoreDisplay.textContent = score;
+        streakDisplay.textContent = streak;
+
+        const outHeaders = m.expectedHeaders || m.headers;
+        renderTable(resultTableWrap, outHeaders, m.expectedRows, true);
+        resultStatus.textContent = `✅ ${m.expectedRows.length} fila(s) devueltas`;
+
+        feedbackBar.className = "feedback-bar show ok";
+        feedbackText.textContent = `🎉 ¡Consulta válida! ${m.explanation}`;
+        nextLvlBtn.style.display = "inline-block";
+        nextLvlBtn.textContent = currentLvl === missions.length - 1 ? "Ver Resumen Final 🏆" : "Siguiente Nivel ➔";
+      } else {
+        streak = 0;
+        streakDisplay.textContent = streak;
+        resultStatus.textContent = "❌ Error de lógica / sintaxis";
+
+        // Simular salida parcial o vacía para dar feedback visual
+        const scrambled = m.rows.slice(0, 1);
+        renderTable(resultTableWrap, m.headers, scrambled, false);
+
+        feedbackBar.className = "feedback-bar show err";
+        feedbackText.textContent = "❌ El orden o una cláusula no cumple la misión. Revisa los bloques e intenta de nuevo.";
+        nextLvlBtn.style.display = "none";
+      }
+    });
+
+    nextLvlBtn.addEventListener("click", () => {
+      currentLvl++;
+      if (currentLvl < missions.length) {
+        loadLevel();
+      } else {
+        document.getElementById("activeLab").style.display = "none";
+        const endScreen = document.getElementById("endScreen");
+        endScreen.classList.add("show");
+        document.getElementById("finalScore").textContent = `${score} pts`;
+        document.getElementById("endSummary").textContent =
+          `Completaste los ${missions.length} desafíos ensamblando consultas SQL reales sobre tablas en vivo.`;
+      }
+    });
+
+    function restartLab() {
+      currentLvl = 0;
+      score = 0;
+      streak = 0;
+      document.getElementById("endScreen").classList.remove("show");
+      document.getElementById("activeLab").style.display = "block";
+      loadLevel();
+    }
+
+    document.getElementById("restartTopBtn").addEventListener("click", restartLab);
+    document.getElementById("restartEndBtn").addEventListener("click", restartLab);
+
+    // Iniciar Lab
+    loadLevel();
+  </script>
+</body>
+</html>
